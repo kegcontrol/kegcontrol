@@ -209,8 +209,9 @@ a{color:var(--blue)}
 
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .threecol{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fourcol{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media(max-width:600px){
- .threecol{grid-template-columns:1fr}
+ .threecol,.fourcol{grid-template-columns:1fr}
 }
 .calc{background:#10241b;border:1px solid #224d39;border-left:4px solid var(--green);border-radius:12px;padding:12px;margin-top:10px}
 .calc strong{font-size:20px;color:#5ce0a3}
@@ -435,9 +436,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px 12px 6px
 </div>
 
 <div class="grid">
-<div class="metric m-kegs"><small>Всего кег</small><strong id="mTotal">0</strong><div class="metric-sub" id="mTotalSplit">30л: <b>0</b> · 50л: <b>0</b></div></div>
-<div class="metric m-wh"><small>На складе</small><strong id="mWarehouse">0</strong><div class="metric-sub" id="mWarehouseSplit">30л: <b>0</b> · 50л: <b>0</b></div></div>
-<div class="metric m-cl" style="cursor:pointer" id="clientsKegsCard" title="Нажмите, чтобы посмотреть кеги по точкам"><small>У клиентов</small><strong id="mClients">0</strong><div class="metric-sub" id="mClientsSplit">30л: <b>0</b> · 50л: <b>0</b></div></div>
+<div class="metric m-kegs"><small>Всего кег</small><strong id="mTotal">0</strong><div class="metric-sub" id="mTotalSplit">20л: <b>0</b> · 30л: <b>0</b> · 50л: <b>0</b></div></div>
+<div class="metric m-wh"><small>На складе</small><strong id="mWarehouse">0</strong><div class="metric-sub" id="mWarehouseSplit">20л: <b>0</b> · 30л: <b>0</b> · 50л: <b>0</b></div></div>
+<div class="metric m-cl" style="cursor:pointer" id="clientsKegsCard" title="Нажмите, чтобы посмотреть кеги по точкам"><small>У клиентов</small><strong id="mClients">0</strong><div class="metric-sub" id="mClientsSplit">20л: <b>0</b> · 30л: <b>0</b> · 50л: <b>0</b></div></div>
 <div class="metric m-beer" style="cursor:pointer" id="beerStockCard" title="Нажмите, чтобы посмотреть остатки по сортам"><small>Пиво на складе</small><strong id="mBeer">0 л</strong></div>
 </div>
 <div class="metric debt-metric" style="margin-top:10px;cursor:pointer" onclick="openDebtsFromHome()">
@@ -499,14 +500,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px 12px 6px
 
 <div id="saleFinancialBlock">
 <div class="calc">
-<div class="row"><span>Всего кег к отгрузке:</span><b id="saleTotalKegs">0 шт. (30 л: 0, 50 л: 0)</b></div>
+<div class="row"><span>Всего кег к отгрузке:</span><b id="saleTotalKegs">0 шт. (20 л: 0, 30 л: 0, 50 л: 0)</b></div>
 <div class="row" style="margin-top:4px"><span>Общий объём:</span><b id="saleLiters">0 л</b></div>
 <div class="row" style="margin-top:6px;padding-top:6px;border-top:1px solid #224d39"><span>Итого к оплате:</span><strong id="saleAmount">0 ₸</strong></div>
 </div>
 </div>
 
 <h3>Возврат пустых кег с этой точки</h3>
-<div class="twocol">
+<div class="threecol">
+<div>
+ <label>20-литровые, шт.</label>
+ <div class="stepper-box">
+  <button type="button" class="step-btn" data-step-target="ret20" data-step-delta="-1" aria-label="Уменьшить возврат 20 л">−</button>
+  <input id="ret20" type="number" min="0" step="1" value="0">
+  <button type="button" class="step-btn" data-step-target="ret20" data-step-delta="1" aria-label="Увеличить возврат 20 л">+</button>
+ </div>
+</div>
 <div>
  <label>30-литровые, шт.</label>
  <div class="stepper-box">
@@ -605,7 +614,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px 12px 6px
 </div>
 
 <div class="card accent-blue" data-card-id="stock_kegs"><h2>Учёт кег по объёму</h2>
-<div class="twocol">
+<div class="threecol">
+<div><label>20-литровые на складе, шт.</label><input id="stock20" type="number" min="0" step="1"></div>
 <div><label>30-литровые на складе, шт.</label><input id="stock30" type="number" min="0" step="1"></div>
 <div><label>50-литровые на складе, шт.</label><input id="stock50" type="number" min="0" step="1"></div>
 </div>
@@ -909,7 +919,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:14px 12px 6px
   </div>
   <div id="planRowsContainer" style="margin-top:8px"></div>
 
-  <div class="twocol">
+  <div class="threecol">
+   <div><label>Забрать пустых 20 л, шт.</label><input id="planRet20" type="number" min="0" step="1" value="0"></div>
    <div><label>Забрать пустых 30 л, шт.</label><input id="planRet30" type="number" min="0" step="1" value="0"></div>
    <div><label>Забрать пустых 50 л, шт.</label><input id="planRet50" type="number" min="0" step="1" value="0"></div>
   </div>
@@ -1018,6 +1029,7 @@ const defaultData=()=>({
  updatedAt:0,
  roles:JSON.parse(JSON.stringify(DEFAULT_ROLES)),
  users:JSON.parse(JSON.stringify(DEFAULT_USERS)),
+ kegs20:0,
  kegs30:0,
  kegs50:0,
  products:[
@@ -1074,6 +1086,7 @@ function normalizeDb(rawObj){
  })).filter(u=>u.username);
  merged.points=merged.points.map((p,idx)=>({zone:'',phone:'',addr:'',contactName:'',mapUrl:'',comment:'',rating:0,status:'active',createdAt:Number(p.createdAt||p.id||idx+1),...p,comment:p.comment||'',rating:Math.max(0,Math.min(5,Number(p.rating)||0)),status:p.status==='prospect'?'prospect':'active'}));
  merged.products=merged.products.map(p=>({qty:0,price:0,abv:'',og:'',...p}));
+ merged.kegs20=Math.max(0,Number(merged.kegs20||0));
  merged.kegs30=Math.max(0,Number(merged.kegs30||0));
  merged.kegs50=Math.max(0,Number(merged.kegs50||0));
  merged.updatedAt=Number(merged.updatedAt||0);
@@ -1116,7 +1129,7 @@ let openPointMenuId=null;
 const $=id=>document.getElementById(id);
 const fmt=n=>(Math.round(Number(n||0)*100)/100).toLocaleString('ru-RU');
 const money=n=>fmt(Math.round(Number(n||0)))+' ₸';
-const calcKegLiters=(k30,k50)=>Number(k30||0)*30+Number(k50||0)*50;
+const calcKegLiters=(k20,k30,k50)=>Number(k20||0)*20+Number(k30||0)*30+Number(k50||0)*50;
 const todayIso=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const addDaysIso=(days)=>{const d=new Date();d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const nextWeekdayIso=(targetDay)=>{
@@ -1315,7 +1328,7 @@ $('menuOpenHelpBtn').onclick=()=>{
   </div>
   <div class="item">
    <b>🚚 Маршрутный лист и отгрузки</b>
-   <div class="muted" style="margin-top:3px">Создавайте заявки по районам и датам, оформляйте отгрузку в один клик, фиксируйте возврат пустых кег (30 л и 50 л) и печатайте или отправляйте PDF-чеки в WhatsApp.</div>
+   <div class="muted" style="margin-top:3px">Создавайте заявки по районам и датам, оформляйте отгрузку в один клик, фиксируйте возврат пустых кег (20 л, 30 л и 50 л) и печатайте или отправляйте PDF-чеки в WhatsApp.</div>
   </div>
   <div class="item">
    <b>☁️ Синхронизация и безопасность</b>
@@ -2055,6 +2068,13 @@ $('tabs').onclick=e=>{
 })();
 
 /* ==================== РАСЧЁТ КЕГ И ДОЛГОВ ==================== */
+function getOpKegs20(op){
+ if(op.totalK20!==undefined&&op.totalK20!==null) return Number(op.totalK20||0);
+ if(op.k20!==undefined&&op.k20!==null) return Number(op.k20||0);
+ if(Array.isArray(op.items)) return op.items.reduce((s,i)=>s+Number(i.k20||0),0);
+ return 0;
+}
+
 function getOpKegs30(op){
  if(op.totalK30!==undefined&&op.totalK30!==null) return Number(op.totalK30||0);
  if(op.k30!==undefined&&op.k30!==null) return Number(op.k30||0);
@@ -2072,7 +2092,7 @@ function getOpKegs50(op){
 function kegsByPoint(){
  const map={};
  db.points.forEach(p=>{
-  map[p.id]={id:p.id,name:p.name,zone:p.zone||'',k30:0,k50:0};
+  map[p.id]={id:p.id,name:p.name,zone:p.zone||'',k20:0,k30:0,k50:0};
  });
  db.ops.forEach(o=>{
   if(o.type!=='sale_return') return;
@@ -2083,8 +2103,9 @@ function kegsByPoint(){
   }
   if(!key) return;
   if(!map[key]){
-   map[key]={id:key,name:o.pointName||'Точка',zone:'',k30:0,k50:0};
+   map[key]={id:key,name:o.pointName||'Точка',zone:'',k20:0,k30:0,k50:0};
   }
+  map[key].k20+=(getOpKegs20(o)-Number(o.ret20||0));
   map[key].k30+=(getOpKegs30(o)-Number(o.ret30||0));
   map[key].k50+=(getOpKegs50(o)-Number(o.ret50||0));
  });
@@ -2150,21 +2171,23 @@ $('clientsKegsCard').onclick=()=>{
  const activePoints=Object.values(kmap)
   .map(x=>({
    ...x,
+   k20:Math.max(0,Number(x.k20||0)),
    k30:Math.max(0,Number(x.k30||0)),
    k50:Math.max(0,Number(x.k50||0))
   }))
-  .filter(x=>(x.k30+x.k50)>0)
-  .sort((a,b)=>(b.k30+b.k50)-(a.k30+a.k50));
+  .filter(x=>(x.k20+x.k30+x.k50)>0)
+  .sort((a,b)=>(b.k20+b.k30+b.k50)-(a.k20+a.k30+a.k50));
 
+ const total20=activePoints.reduce((s,x)=>s+x.k20,0);
  const total30=activePoints.reduce((s,x)=>s+x.k30,0);
  const total50=activePoints.reduce((s,x)=>s+x.k50,0);
- const totalAll=total30+total50;
+ const totalAll=total20+total30+total50;
 
  $('editModalTitle').textContent='🛢️ Кеги у клиентов';
  $('editModalBody').innerHTML=`
   <div class="calc" style="margin-top:0;margin-bottom:10px">
    <div class="row"><span>Всего кег на руках у точек:</span><strong>${totalAll} шт.</strong></div>
-   <div class="row" style="margin-top:4px"><span class="muted">По объёму:</span><b>30 л — ${total30} шт. · 50 л — ${total50} шт.</b></div>
+   <div class="row" style="margin-top:4px"><span class="muted">По объёму:</span><b>20 л — ${total20} шт. · 30 л — ${total30} шт. · 50 л — ${total50} шт.</b></div>
   </div>
   ${activePoints.length?activePoints.map(x=>`
    <div class="item">
@@ -2174,8 +2197,8 @@ $('clientsKegsCard').onclick=()=>{
       ${x.zone?`<span class="pill zone" style="margin-left:6px">${esc(x.zone)}</span>`:''}
      </div>
      <div class="point-row-right">
-      <span class="pill keg-active">Всего: <span class="keg-cnt-num">${x.k30+x.k50}</span> шт.</span>
-      <span class="muted">30л: <b class="keg-cnt-num">${x.k30}</b> · 50л: <b class="keg-cnt-num">${x.k50}</b></span>
+      <span class="pill keg-active">Всего: <span class="keg-cnt-num">${x.k20+x.k30+x.k50}</span> шт.</span>
+      <span class="muted">20л: <b class="keg-cnt-num">${x.k20}</b> · 30л: <b class="keg-cnt-num">${x.k30}</b> · 50л: <b class="keg-cnt-num">${x.k50}</b></span>
      </div>
     </div>
    </div>
@@ -2321,9 +2344,9 @@ window.handlePointRowClick=(id,ev)=>{
 
 function renderPointsList(kmap=kegsByPoint(),dmap=debtsByPoint(),smap=salesByPoint()){
  const renderGroup=(items,isProspect)=>items.map(p=>{
-  const k=kmap[p.id]||{k30:0,k50:0};
-  const k30Val=Math.max(0,Number(k.k30||0)),k50Val=Math.max(0,Number(k.k50||0));
-  const hasKegs=(k30Val+k50Val)>0,d=dmap[p.id]?dmap[p.id].debt:0,sl=Number(smap[p.id]||0);
+  const k=kmap[p.id]||{k20:0,k30:0,k50:0};
+  const k20Val=Math.max(0,Number(k.k20||0)),k30Val=Math.max(0,Number(k.k30||0)),k50Val=Math.max(0,Number(k.k50||0));
+  const hasKegs=(k20Val+k30Val+k50Val)>0,d=dmap[p.id]?dmap[p.id].debt:0,sl=Number(smap[p.id]||0);
   const menuHidden=openPointMenuId===p.id?'':'hidden';
   const phone=p.phone?`<a href="tel:${esc(p.phone).replace(/[^+0-9]/g,'')}" style="color:var(--blue);text-decoration:none;white-space:nowrap">☎ ${esc(p.phone)}</a>`:'';
   const mapLink=p.mapUrl&&/^https?:\/\//i.test(p.mapUrl)?`<div class="muted" style="margin-top:3px"><a href="${esc(p.mapUrl)}" target="_blank" rel="noopener noreferrer">🗺️ Открыть в 2ГИС</a></div>`:'';
@@ -2340,7 +2363,7 @@ function renderPointsList(kmap=kegsByPoint(),dmap=debtsByPoint(),smap=salesByPoi
    ${mapLink}
    ${(p.contactName||p.phone)?`<div class="muted" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${p.contactName?`<span>👤 ${esc(p.contactName)}</span>`:''}${phone}</div>`:''}
    <div class="muted">Продано: <b>${fmt(sl)} л</b> · <span style="color:#78ebb5">Нажмите для истории →</span></div>
-  </div><div class="point-row-right">${isProspect?stars:`${debtPill}<span class="pill ${hasKegs?'keg-active':'keg-zero'}">30л: <span class="keg-cnt-num">${k30Val}</span> · 50л: <span class="keg-cnt-num">${k50Val}</span></span>`}</div></div></div>`;
+  </div><div class="point-row-right">${isProspect?stars:`${debtPill}<span class="pill ${hasKegs?'keg-active':'keg-zero'}">20л: <span class="keg-cnt-num">${k20Val}</span> · 30л: <span class="keg-cnt-num">${k30Val}</span> · 50л: <span class="keg-cnt-num">${k50Val}</span></span>`}</div></div></div>`;
  }).join('');
  const active=db.points.filter(p=>p.status!=='prospect'),prospects=db.points.filter(p=>p.status==='prospect');
  const prospectSort=$('prospectSortBy')?.value||'name';
@@ -2349,7 +2372,7 @@ function renderPointsList(kmap=kegsByPoint(),dmap=debtsByPoint(),smap=salesByPoi
   if(pointsSortBy==='name') return String(a.name||'').localeCompare(String(b.name||''),'ru',{sensitivity:'base'});
   if(pointsSortBy==='date') return Number(b.createdAt||b.id||0)-Number(a.createdAt||a.id||0);
   if(pointsSortBy==='sales') return Number(smap[b.id]||0)-Number(smap[a.id]||0);
-  if(pointsSortBy==='kegs') return (Number(kmap[b.id]?.k30||0)+Number(kmap[b.id]?.k50||0))-(Number(kmap[a.id]?.k30||0)+Number(kmap[a.id]?.k50||0));
+  if(pointsSortBy==='kegs') return (Number(kmap[b.id]?.k20||0)+Number(kmap[b.id]?.k30||0)+Number(kmap[b.id]?.k50||0))-(Number(kmap[a.id]?.k20||0)+Number(kmap[a.id]?.k30||0)+Number(kmap[a.id]?.k50||0));
   if(pointsSortBy==='debt') return Number(dmap[b.id]?.debt||0)-Number(dmap[a.id]?.debt||0);
   return 0;
  });
@@ -2358,7 +2381,7 @@ function renderPointsList(kmap=kegsByPoint(),dmap=debtsByPoint(),smap=salesByPoi
 }
 
 /* ==================== СТРОКИ В ПРОДАЖЕ ==================== */
-function createBeerRow(defaultProdId='',defaultK30=0,defaultK50=0,defaultPrice=''){
+function createBeerRow(defaultProdId='',defaultK20=0,defaultK30=0,defaultK50=0,defaultPrice=''){
  const row=document.createElement('div');
  row.className='beer-row';
  const opts=db.products.map(p=>`<option value="${p.id}" ${Number(p.id)===Number(defaultProdId)?'selected':''}>${esc(p.name)} (ост. ${fmt(p.qty)} л · ${fmt(p.price||0)} ₸/л)</option>`).join('');
@@ -2372,7 +2395,15 @@ function createBeerRow(defaultProdId='',defaultK30=0,defaultK50=0,defaultPrice='
   </div>
   <label>Сорт пива</label>
   <select class="row-prod">${opts}</select>
-  <div class="threecol">
+  <div class="fourcol">
+   <div>
+    <label>Кег 20 л, шт.</label>
+    <div class="stepper-box">
+     <button type="button" class="step-btn row-k20-dec" aria-label="Уменьшить кеги 20 л">−</button>
+     <input class="row-k20" type="number" min="0" step="1" value="${defaultK20}" placeholder="0">
+     <button type="button" class="step-btn row-k20-inc" aria-label="Увеличить кеги 20 л">+</button>
+    </div>
+   </div>
    <div>
     <label>Кег 30 л, шт.</label>
     <div class="stepper-box">
@@ -2399,6 +2430,7 @@ function createBeerRow(defaultProdId='',defaultK30=0,defaultK50=0,defaultPrice='
 
  const prodSel=row.querySelector('.row-prod');
  const priceInp=row.querySelector('.row-price');
+ const k20Inp=row.querySelector('.row-k20');
  const k30Inp=row.querySelector('.row-k30');
  const k50Inp=row.querySelector('.row-k50');
 
@@ -2408,6 +2440,8 @@ function createBeerRow(defaultProdId='',defaultK30=0,defaultK50=0,defaultPrice='
   updateSaleSummary();
  };
 
+ row.querySelector('.row-k20-dec').onclick=()=>stepInp(k20Inp,-1);
+ row.querySelector('.row-k20-inc').onclick=()=>stepInp(k20Inp,1);
  row.querySelector('.row-k30-dec').onclick=()=>stepInp(k30Inp,-1);
  row.querySelector('.row-k30-inc').onclick=()=>stepInp(k30Inp,1);
  row.querySelector('.row-k50-dec').onclick=()=>stepInp(k50Inp,-1);
@@ -2438,7 +2472,7 @@ document.querySelectorAll('.step-btn[data-step-target]').forEach(btn=>{
 function ensureAtLeastOneBeerRow(){
  const box=$('beerRowsContainer');
  if(!box.children.length&&db.products.length){
-  box.appendChild(createBeerRow(db.products[0].id,0,0));
+  box.appendChild(createBeerRow(db.products[0].id,0,0,0));
  }
  updateSaleSummary();
 }
@@ -2448,15 +2482,16 @@ function getBeerRowsData(){
  document.querySelectorAll('#beerRowsContainer .beer-row').forEach(r=>{
   const prodId=Number(r.querySelector('.row-prod').value);
   const p=db.products.find(x=>x.id===prodId);
+  const k20=Math.max(0,Math.floor(Number(r.querySelector('.row-k20').value||0)));
   const k30=Math.max(0,Math.floor(Number(r.querySelector('.row-k30').value||0)));
   const k50=Math.max(0,Math.floor(Number(r.querySelector('.row-k50').value||0)));
   const price=Math.max(0,Number(r.querySelector('.row-price').value||0));
-  const liters=calcKegLiters(k30,k50);
+  const liters=calcKegLiters(k20,k30,k50);
   const subtotal=Math.round(liters*price);
   r.querySelector('.row-liters-text').textContent=`${fmt(liters)} л`;
   r.querySelector('.row-sum-text').textContent=money(subtotal);
-  if(p&&(k30>0||k50>0)){
-   rows.push({productId:p.id,productName:p.name,liters,price,k30,k50,subtotal});
+  if(p&&(k20>0||k30>0||k50>0)){
+   rows.push({productId:p.id,productName:p.name,liters,price,k20,k30,k50,subtotal});
   }
  });
  return rows;
@@ -2465,11 +2500,12 @@ function getBeerRowsData(){
 function updateSaleSummary(){
  const items=getBeerRowsData();
  const totalLiters=items.reduce((s,i)=>s+i.liters,0);
- const totalK30=items.reduce((s,i)=>s+i.k30,0);
- const totalK50=items.reduce((s,i)=>s+i.k50,0);
+ const totalK20=items.reduce((s,i)=>s+(i.k20||0),0);
+ const totalK30=items.reduce((s,i)=>s+(i.k30||0),0);
+ const totalK50=items.reduce((s,i)=>s+(i.k50||0),0);
  const totalAmount=items.reduce((s,i)=>s+i.subtotal,0);
 
- $('saleTotalKegs').textContent=`${totalK30+totalK50} шт. (30 л: ${totalK30}, 50 л: ${totalK50})`;
+ $('saleTotalKegs').textContent=`${totalK20+totalK30+totalK50} шт. (20 л: ${totalK20}, 30 л: ${totalK30}, 50 л: ${totalK50})`;
  $('saleLiters').textContent=`${fmt(totalLiters)} л`;
  $('saleAmount').textContent=money(totalAmount);
 }
@@ -2494,7 +2530,7 @@ function openNewPlanModal(){
 $('openNewPlanModalBtn').onclick=openNewPlanModal;
 $('closePlanModal').onclick=()=>closeModalById('planModal',true);
 
-function createPlanRow(defaultProdId='',defaultK30=0,defaultK50=0){
+function createPlanRow(defaultProdId='',defaultK20=0,defaultK30=0,defaultK50=0){
  const row=document.createElement('div');
  row.className='beer-row';
  const opts=db.products.map(p=>`<option value="${p.id}" ${Number(p.id)===Number(defaultProdId)?'selected':''}>${esc(p.name)} (ост. ${fmt(p.qty)} л · ${fmt(p.price||0)} ₸/л)</option>`).join('');
@@ -2505,7 +2541,8 @@ function createPlanRow(defaultProdId='',defaultK30=0,defaultK50=0){
   </div>
   <label>Сорт пива</label>
   <select class="p-row-prod">${opts}</select>
-  <div class="twocol">
+  <div class="threecol">
+   <div><label>Кег 20 л, шт.</label><input class="p-row-k20" type="number" min="0" step="1" value="${defaultK20}" placeholder="0"></div>
    <div><label>Кег 30 л, шт.</label><input class="p-row-k30" type="number" min="0" step="1" value="${defaultK30}" placeholder="0"></div>
    <div><label>Кег 50 л, шт.</label><input class="p-row-k50" type="number" min="0" step="1" value="${defaultK50}" placeholder="0"></div>
   </div>
@@ -2515,9 +2552,10 @@ function createPlanRow(defaultProdId='',defaultK30=0,defaultK50=0){
   </div>
  `;
  const upd=()=>{
+  const k20=Math.max(0,Math.floor(Number(row.querySelector('.p-row-k20').value||0)));
   const k30=Math.max(0,Math.floor(Number(row.querySelector('.p-row-k30').value||0)));
   const k50=Math.max(0,Math.floor(Number(row.querySelector('.p-row-k50').value||0)));
-  row.querySelector('.p-row-liters-text').textContent=`${fmt(calcKegLiters(k30,k50))} л`;
+  row.querySelector('.p-row-liters-text').textContent=`${fmt(calcKegLiters(k20,k30,k50))} л`;
  };
  row.querySelectorAll('input').forEach(inp=>inp.oninput=upd);
  row.querySelector('.remove-row').onclick=()=>row.remove();
@@ -2528,7 +2566,7 @@ function createPlanRow(defaultProdId='',defaultK30=0,defaultK50=0){
 function ensurePlanRow(){
  const box=$('planRowsContainer');
  if(!box.children.length&&db.products.length){
-  box.appendChild(createPlanRow(db.products[0].id,0,0));
+  box.appendChild(createPlanRow(db.products[0].id,0,0,0));
  }
 }
 
@@ -2554,6 +2592,7 @@ $('savePlanBtn').onclick=()=>{
  const date=$('planDate').value;
  const time=$('planTime').value||'';
  const zone=($('planZoneOverride').value||(pt?pt.zone:'')||'Без района').trim();
+ const ret20=Math.max(0,Math.floor(Number($('planRet20').value||0)));
  const ret30=Math.max(0,Math.floor(Number($('planRet30').value||0)));
  const ret50=Math.max(0,Math.floor(Number($('planRet50').value||0)));
  const note=$('planNote').value.trim();
@@ -2564,16 +2603,17 @@ $('savePlanBtn').onclick=()=>{
  const items=[];
  document.querySelectorAll('#planRowsContainer .beer-row').forEach(r=>{
   const p=db.products.find(x=>x.id===Number(r.querySelector('.p-row-prod').value));
+  const k20=Math.max(0,Math.floor(Number(r.querySelector('.p-row-k20').value||0)));
   const k30=Math.max(0,Math.floor(Number(r.querySelector('.p-row-k30').value||0)));
   const k50=Math.max(0,Math.floor(Number(r.querySelector('.p-row-k50').value||0)));
-  const liters=calcKegLiters(k30,k50);
-  if(p&&(k30>0||k50>0)){
-   items.push({productId:p.id,productName:p.name,liters,k30,k50,price:p.price||0});
+  const liters=calcKegLiters(k20,k30,k50);
+  if(p&&(k20>0||k30>0||k50>0)){
+   items.push({productId:p.id,productName:p.name,liters,k20,k30,k50,price:p.price||0});
   }
  });
 
- if(!items.length&&ret30===0&&ret50===0){
-  return alert('Укажите количество кег (30 л или 50 л) хотя бы по одному сорту или возврат пустых кег.');
+ if(!items.length&&ret20===0&&ret30===0&&ret50===0){
+  return alert('Укажите количество кег (20 л, 30 л или 50 л) хотя бы по одному сорту или возврат пустых кег.');
  }
 
  db.plans.unshift({
@@ -2584,6 +2624,7 @@ $('savePlanBtn').onclick=()=>{
   pointName:pt.name,
   zone,
   items,
+  ret20,
   ret30,
   ret50,
   note,
@@ -2592,6 +2633,7 @@ $('savePlanBtn').onclick=()=>{
   createdAt:new Date().toLocaleString('ru-RU')
  });
 
+ $('planRet20').value=0;
  $('planRet30').value=0;
  $('planRet50').value=0;
  $('planNote').value='';
@@ -2621,6 +2663,7 @@ function loadPlanIntoSale(planId){
  activeSalePlanId=pl.id;
  go('sale');
  $('salePoint').value=pl.pointId;
+ $('ret20').value=pl.ret20||0;
  $('ret30').value=pl.ret30||0;
  $('ret50').value=pl.ret50||0;
  $('saleNote').value=pl.note||'';
@@ -2630,9 +2673,10 @@ function loadPlanIntoSale(planId){
   pl.items.forEach(it=>{
    const prod=db.products.find(p=>p.id===it.productId)||db.products.find(p=>p.name===it.productName);
    const pid=prod?prod.id:(db.products[0]?db.products[0].id:'');
+   const k20=it.k20||0;
    const k30=it.k30||0;
    const k50=it.k50||0;
-   box.appendChild(createBeerRow(pid,k30,k50,prod?prod.price:(it.price||0)));
+   box.appendChild(createBeerRow(pid,k20,k30,k50,prod?prod.price:(it.price||0)));
   });
  }else{
   ensureAtLeastOneBeerRow();
@@ -2725,18 +2769,21 @@ function renderPlans(){
 
  filtered.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||''));
 
- let sumLiters=0,sumK30=0,sumK50=0,sumRet30=0,sumRet50=0;
+ let sumLiters=0,sumK20=0,sumK30=0,sumK50=0,sumRet20=0,sumRet30=0,sumRet50=0;
  const prodTotals={};
  filtered.forEach(pl=>{
   (pl.items||[]).forEach(it=>{
+   const k20=Number(it.k20||0);
    const k30=Number(it.k30||0);
    const k50=Number(it.k50||0);
-   const lit=calcKegLiters(k30,k50);
+   const lit=calcKegLiters(k20,k30,k50);
    sumLiters+=lit;
+   sumK20+=k20;
    sumK30+=k30;
    sumK50+=k50;
    prodTotals[it.productName]=(prodTotals[it.productName]||0)+lit;
   });
+  sumRet20+=Number(pl.ret20||0);
   sumRet30+=Number(pl.ret30||0);
   sumRet50+=Number(pl.ret50||0);
  });
@@ -2744,8 +2791,8 @@ function renderPlans(){
  const prodSummaryStr=Object.entries(prodTotals).map(([k,v])=>`${esc(k)}: <b>${fmt(v)} л</b>`).join(' · ')||'нет пива';
  $('planSummaryStrip').innerHTML=`
   <div class="sum-box"><small>Заявок в списке</small><b>${filtered.length} шт.</b></div>
-  <div class="sum-box"><small>Загрузить в машину</small><b>${fmt(sumLiters)} л (${sumK30+sumK50} кег)</b><span class="muted">30л: ${sumK30} · 50л: ${sumK50}</span></div>
-  <div class="sum-box"><small>Забрать пустых кег</small><b>${sumRet30+sumRet50} шт.</b><span class="muted">30л: ${sumRet30} · 50л: ${sumRet50}</span></div>
+  <div class="sum-box"><small>Загрузить в машину</small><b>${fmt(sumLiters)} л (${sumK20+sumK30+sumK50} кег)</b><span class="muted">20л: ${sumK20} · 30л: ${sumK30} · 50л: ${sumK50}</span></div>
+  <div class="sum-box"><small>Забрать пустых кег</small><b>${sumRet20+sumRet30+sumRet50} шт.</b><span class="muted">20л: ${sumRet20} · 30л: ${sumRet30} · 50л: ${sumRet50}</span></div>
   <div class="sum-box"><small>По сортам загрузить</small><span style="font-size:12px">${prodSummaryStr}</span></div>
  `;
 
@@ -2775,13 +2822,14 @@ function renderPlans(){
     :`<span class="pill ret">📅 ${fmtDateRu(pl.date)} ${pl.time?esc(pl.time):''}</span>`));
 
    const itemsHtml=(pl.items||[]).map(it=>{
+    const k20=it.k20||0;
     const k30=it.k30||0;
     const k50=it.k50||0;
-    const lit=calcKegLiters(k30,k50);
-    return `<div class="op-line">🍺 <b>${esc(it.productName)}</b> — <b>${fmt(lit)} л</b> (30л: ${k30} шт., 50л: ${k50} шт.)</div>`;
+    const lit=calcKegLiters(k20,k30,k50);
+    return `<div class="op-line">🍺 <b>${esc(it.productName)}</b> — <b>${fmt(lit)} л</b> (20л: ${k20} шт., 30л: ${k30} шт., 50л: ${k50} шт.)</div>`;
    }).join('');
-   const retHtml=(Number(pl.ret30||0)>0||Number(pl.ret50||0)>0)
-    ?`<div class="op-line ret-line">↩️ Забрать пустых: <b>30л — ${pl.ret30||0} шт., 50л — ${pl.ret50||0} шт.</b></div>`:'';
+   const retHtml=(Number(pl.ret20||0)>0||Number(pl.ret30||0)>0||Number(pl.ret50||0)>0)
+    ?`<div class="op-line ret-line">↩️ Забрать пустых: <b>20л — ${pl.ret20||0} шт., 30л — ${pl.ret30||0} шт., 50л — ${pl.ret50||0} шт.</b></div>`:'';
 
    const ptObj=db.points.find(x=>x.id===pl.pointId);
    const ptMeta=ptObj&&(ptObj.phone||ptObj.addr)?`<div class="muted" style="margin-top:3px">${ptObj.addr?'📍 '+esc(ptObj.addr)+' ':''}${ptObj.phone?'📞 '+esc(ptObj.phone):''}</div>`:'';
@@ -2827,7 +2875,7 @@ function openSalePayModal(draft){
  $('payAmountWrap').classList.remove('hidden');
  $('modalPaidAmount').value=draft.totalAmount;
 
- const linesSummary=draft.items.map(i=>`<div>• ${esc(i.productName)}: <b>${i.k30+i.k50} кег (${fmt(i.liters)} л)</b> × ${fmt(i.price)} ₸ = <b>${money(i.subtotal)}</b></div>`).join('');
+ const linesSummary=draft.items.map(i=>`<div>• ${esc(i.productName)}: <b>${(i.k20||0)+(i.k30||0)+(i.k50||0)} кег (${fmt(i.liters)} л)</b> × ${fmt(i.price)} ₸ = <b>${money(i.subtotal)}</b></div>`).join('');
  $('payModalSummary').innerHTML=`
   <div class="row"><span>Точка:</span><b>${esc(draft.pointName)}</b></div>
   <div style="margin-top:6px;font-size:13px">${linesSummary}</div>
@@ -2920,8 +2968,9 @@ function finalizeSaleOperation(opData){
   const prod=db.products.find(p=>p.id===item.productId);
   if(prod) prod.qty=Math.max(0,Number(prod.qty||0)-item.liters);
  });
- db.kegs30=Math.max(0,Number(db.kegs30||0)-opData.totalK30+opData.ret30);
- db.kegs50=Math.max(0,Number(db.kegs50||0)-opData.totalK50+opData.ret50);
+ db.kegs20=Math.max(0,Number(db.kegs20||0)-(opData.totalK20||0)+(opData.ret20||0));
+ db.kegs30=Math.max(0,Number(db.kegs30||0)-(opData.totalK30||0)+(opData.ret30||0));
+ db.kegs50=Math.max(0,Number(db.kegs50||0)-(opData.totalK50||0)+(opData.ret50||0));
 
  const now=new Date();
  const op={
@@ -2933,16 +2982,18 @@ function finalizeSaleOperation(opData){
   pointId:opData.pointId,
   pointName:opData.pointName,
   items:opData.items,
-  totalK30:opData.totalK30,
-  totalK50:opData.totalK50,
+  totalK20:opData.totalK20||0,
+  totalK30:opData.totalK30||0,
+  totalK50:opData.totalK50||0,
   totalLiters:opData.totalLiters,
   totalAmount:opData.totalAmount,
   payMethod:opData.payMethod||'Не указано',
   payStatus:opData.payStatus||'Оплачено',
   paidAmount:opData.paidAmount,
   debtAdded:opData.debtAdded,
-  ret30:opData.ret30,
-  ret50:opData.ret50,
+  ret20:opData.ret20||0,
+  ret30:opData.ret30||0,
+  ret50:opData.ret50||0,
   note:opData.note,
   width:opData.width
  };
@@ -2960,6 +3011,7 @@ function finalizeSaleOperation(opData){
 
  $('beerRowsContainer').innerHTML='';
  ensureAtLeastOneBeerRow();
+ $('ret20').value=0;
  $('ret30').value=0;
  $('ret50').value=0;
  $('saleNote').value='';
@@ -2971,14 +3023,15 @@ function finalizeSaleOperation(opData){
 $('saveSale').onclick=()=>{
  const pt=db.points.find(x=>x.id===Number($('salePoint').value));
  const items=getBeerRowsData();
+ const ret20=Math.max(0,Math.floor(Number($('ret20').value||0)));
  const ret30=Math.max(0,Math.floor(Number($('ret30').value||0)));
  const ret50=Math.max(0,Math.floor(Number($('ret50').value||0)));
  const note=$('saleNote').value.trim();
  const width=$('receiptWidth').value||'80';
 
  if(!pt) return alert('Выберите торговую точку');
- if(!items.length&&ret30===0&&ret50===0){
-  return alert('Укажите кеги (30 л или 50 л) хотя бы по одному сорту или возврат пустых кег.');
+ if(!items.length&&ret20===0&&ret30===0&&ret50===0){
+  return alert('Укажите кеги (20 л, 30 л или 50 л) хотя бы по одному сорту или возврат пустых кег.');
  }
 
  const litersByProd={};
@@ -2992,18 +3045,24 @@ $('saveSale').onclick=()=>{
   }
  }
 
- const totalK30=items.reduce((s,i)=>s+i.k30,0);
- const totalK50=items.reduce((s,i)=>s+i.k50,0);
+ const totalK20=items.reduce((s,i)=>s+(i.k20||0),0);
+ const totalK30=items.reduce((s,i)=>s+(i.k30||0),0);
+ const totalK50=items.reduce((s,i)=>s+(i.k50||0),0);
  const totalLiters=items.reduce((s,i)=>s+i.liters,0);
  const totalAmount=items.reduce((s,i)=>s+i.subtotal,0);
 
- if(totalK30>Number(db.kegs30||0)) return alert(`На складе только ${db.kegs30} кег по 30 л.`);
- if(totalK50>Number(db.kegs50||0)) return alert(`На складе только ${db.kegs50} кег по 50 л.`);
+ if(totalK20>Number(db.kegs20||0)) return alert(`На складе только ${db.kegs20||0} кег по 20 л.`);
+ if(totalK30>Number(db.kegs30||0)) return alert(`На складе только ${db.kegs30||0} кег по 30 л.`);
+ if(totalK50>Number(db.kegs50||0)) return alert(`На складе только ${db.kegs50||0} кег по 50 л.`);
 
  const kmap=kegsByPoint();
- const ptKegs=kmap[pt.id]||{k30:0,k50:0};
+ const ptKegs=kmap[pt.id]||{k20:0,k30:0,k50:0};
+ const curPt20=Math.max(0,Number(ptKegs.k20||0));
  const curPt30=Math.max(0,Number(ptKegs.k30||0));
  const curPt50=Math.max(0,Number(ptKegs.k50||0));
+ if(ret20>curPt20+totalK20){
+  return alert(`Возврат 20 л (${ret20} шт.) больше, чем есть у точки с учётом отгрузки (${curPt20+totalK20} шт.).`);
+ }
  if(ret30>curPt30+totalK30){
   return alert(`Возврат 30 л (${ret30} шт.) больше, чем есть у точки с учётом отгрузки (${curPt30+totalK30} шт.).`);
  }
@@ -3015,10 +3074,12 @@ $('saveSale').onclick=()=>{
   pointId:pt.id,
   pointName:pt.name,
   items,
+  totalK20,
   totalK30,
   totalK50,
   totalLiters,
   totalAmount,
+  ret20,
   ret30,
   ret50,
   note,
@@ -3048,19 +3109,22 @@ function makePdfFilename(op){
 
 function getPointKegBalanceAfterOp(op){
  const kmap=kegsByPoint();
+ let rem20=0;
  let rem30=0;
  let rem50=0;
  if(op.pointId&&kmap[op.pointId]){
+  rem20=Math.max(0,Number(kmap[op.pointId].k20||0));
   rem30=Math.max(0,Number(kmap[op.pointId].k30||0));
   rem50=Math.max(0,Number(kmap[op.pointId].k50||0));
  }else if(op.pointName){
   const match=Object.values(kmap).find(x=>x.name===op.pointName);
   if(match){
+   rem20=Math.max(0,Number(match.k20||0));
    rem30=Math.max(0,Number(match.k30||0));
    rem50=Math.max(0,Number(match.k50||0));
   }
  }
- return {rem30,rem50};
+ return {rem20,rem30,rem50};
 }
 
 function formatReceiptPayMethod(op){
@@ -3082,8 +3146,8 @@ function buildReceiptText(op){
  if(op.items&&op.items.length){
   lines.push(`---`);
   op.items.forEach(i=>{
-   lines.push(`${i.productName}: ${Number(i.k30||0)+Number(i.k50||0)} кег (${fmt(i.liters)} л) x ${fmt(i.price)} ₸ = ${money(i.subtotal)}`);
-   lines.push(`  30л: ${i.k30||0} шт., 50л: ${i.k50||0} шт.`);
+   lines.push(`${i.productName}: ${Number(i.k20||0)+Number(i.k30||0)+Number(i.k50||0)} кег (${fmt(i.liters)} л) x ${fmt(i.price)} ₸ = ${money(i.subtotal)}`);
+   lines.push(`  20л: ${i.k20||0} шт., 30л: ${i.k30||0} шт., 50л: ${i.k50||0} шт.`);
   });
  }
  const {prevDebt,totalDebt}=getPointDebtBreakdownForOp(op);
@@ -3102,12 +3166,12 @@ function buildReceiptText(op){
   }
   lines.push(`Итого к оплате: ${money(totalDebt)}`);
  }
- if(Number(op.ret30||0)>0||Number(op.ret50||0)>0){
+ if(Number(op.ret20||0)>0||Number(op.ret30||0)>0||Number(op.ret50||0)>0){
   lines.push(`---`);
-  lines.push(`Возврат пустых: 30л — ${op.ret30||0} шт., 50л — ${op.ret50||0} шт.`);
+  lines.push(`Возврат пустых: 20л — ${op.ret20||0} шт., 30л — ${op.ret30||0} шт., 50л — ${op.ret50||0} шт.`);
  }
- const {rem30,rem50}=getPointKegBalanceAfterOp(op);
- lines.push(`Остаток кег на торговой точке: ${rem30+rem50} шт. (30л: ${rem30}, 50л: ${rem50})`);
+ const {rem20,rem30,rem50}=getPointKegBalanceAfterOp(op);
+ lines.push(`Остаток кег на торговой точке: ${rem20+rem30+rem50} шт. (20л: ${rem20}, 30л: ${rem30}, 50л: ${rem50})`);
  if(op.note) lines.push(`Комментарий: ${op.note}`);
  return lines.join('\n');
 }
@@ -3124,9 +3188,9 @@ function buildReceiptPdfLines(op){
  if(op.items&&op.items.length){
   op.items.forEach(i=>{
    rows.push({left:i.productName||'',right:money(i.subtotal),bold:true,size:10});
-   rows.push({text:`${fmt(i.liters)} л x ${fmt(i.price)} ₸ | 30л: ${i.k30||0} шт, 50л: ${i.k50||0} шт`,bold:false,size:8.5,indent:4});
+   rows.push({text:`${fmt(i.liters)} л x ${fmt(i.price)} ₸ | 20л: ${i.k20||0} шт, 30л: ${i.k30||0} шт, 50л: ${i.k50||0} шт`,bold:false,size:8.5,indent:4});
   });
-  rows.push({left:'Всего кег отгружено:',right:`${getOpKegs30(op)+getOpKegs50(op)} шт. (30л:${getOpKegs30(op)}, 50л:${getOpKegs50(op)})`,bold:true,size:9.5});
+  rows.push({left:'Всего кег отгружено:',right:`${getOpKegs20(op)+getOpKegs30(op)+getOpKegs50(op)} шт. (20л:${getOpKegs20(op)}, 30л:${getOpKegs30(op)}, 50л:${getOpKegs50(op)})`,bold:true,size:9.5});
  }else{
   rows.push({left:'Отгрузка пива:',right:'нет',bold:false,size:9.5});
  }
@@ -3149,6 +3213,7 @@ function buildReceiptPdfLines(op){
  }
 
  rows.push({rule:true});
+ rows.push({left:'Возврат пустых 20 л:',right:`${op.ret20||0} шт.`,bold:true,size:9.5});
  rows.push({left:'Возврат пустых 30 л:',right:`${op.ret30||0} шт.`,bold:true,size:9.5});
  rows.push({left:'Возврат пустых 50 л:',right:`${op.ret50||0} шт.`,bold:true,size:9.5});
 
@@ -3157,10 +3222,10 @@ function buildReceiptPdfLines(op){
   rows.push({text:`Комментарий: ${op.note}`,bold:false,size:9});
  }
 
- const {rem30,rem50}=getPointKegBalanceAfterOp(op);
+ const {rem20,rem30,rem50}=getPointKegBalanceAfterOp(op);
  rows.push({rule:true});
- rows.push({left:'Остаток кег на точке:',right:`${rem30+rem50} шт.`,bold:true,size:10});
- rows.push({left:'30 л / 50 л на точке:',right:`${rem30} шт. / ${rem50} шт.`,bold:true,size:9.5});
+ rows.push({left:'Остаток кег на точке:',right:`${rem20+rem30+rem50} шт.`,bold:true,size:10});
+ rows.push({left:'20 л / 30 л / 50 л:',right:`${rem20} / ${rem30} / ${rem50} шт.`,bold:true,size:9.5});
  rows.push({rule:true});
  rows.push({left:'Сдал: ___________',right:'Принял: ___________',bold:false,size:9.5});
  return rows;
@@ -3357,7 +3422,7 @@ function printReceipt(op){
  const itemsHtml=(op.items&&op.items.length)
   ?op.items.map(i=>`
     <div class="line"><span><b>${esc(i.productName)}</b></span><span><b>${money(i.subtotal)}</b></span></div>
-    <div class="subline">${fmt(i.liters)} л × ${fmt(i.price)} ₸ | 30л: ${i.k30} шт, 50л: ${i.k50} шт</div>
+    <div class="subline">${fmt(i.liters)} л × ${fmt(i.price)} ₸ | 20л: ${i.k20||0} шт, 30л: ${i.k30||0} шт, 50л: ${i.k50||0} шт</div>
   `).join('')
   :'<div class="line"><span>Отгрузка пива:</span><span>нет</span></div>';
 
@@ -3374,7 +3439,7 @@ function printReceipt(op){
   <div class="line big"><span>ИТОГО К ОПЛАТЕ:</span><span>${money(totalDebt)}</span></div>
  `:'';
 
- const {rem30,rem50}=getPointKegBalanceAfterOp(op);
+ const {rem20,rem30,rem50}=getPointKegBalanceAfterOp(op);
 
  p.innerHTML=`
   <h2>НАКЛАДНАЯ / КВИТАНЦИЯ</h2>
@@ -3384,15 +3449,16 @@ function printReceipt(op){
   <div class="line"><span>Торговая точка:</span><b>${esc(op.pointName)}</b></div>
   <div class="rule"></div>
   ${itemsHtml}
-  ${op.items&&op.items.length?`<div class="line"><span>Всего кег отгружено:</span><span><b>${getOpKegs30(op)+getOpKegs50(op)} шт.</b> (30л:${getOpKegs30(op)}, 50л:${getOpKegs50(op)})</span></div>`:''}
+  ${op.items&&op.items.length?`<div class="line"><span>Всего кег отгружено:</span><span><b>${getOpKegs20(op)+getOpKegs30(op)+getOpKegs50(op)} шт.</b> (20л:${getOpKegs20(op)}, 30л:${getOpKegs30(op)}, 50л:${getOpKegs50(op)})</span></div>`:''}
   ${payBlock}
   <div class="rule"></div>
+  <div class="line"><span>Возврат пустых 20 л:</span><span><b>${op.ret20||0} шт.</b></span></div>
   <div class="line"><span>Возврат пустых 30 л:</span><span><b>${op.ret30||0} шт.</b></span></div>
   <div class="line"><span>Возврат пустых 50 л:</span><span><b>${op.ret50||0} шт.</b></span></div>
   ${op.note?`<div class="rule"></div><div>Комментарий: ${esc(op.note)}</div>`:''}
   <div class="rule"></div>
-  <div class="line"><span><b>Остаток кег на точке:</b></span><span><b>${rem30+rem50} шт.</b></span></div>
-  <div class="line"><span>30 л / 50 л на точке:</span><span><b>${rem30} шт. / ${rem50} шт.</b></span></div>
+  <div class="line"><span><b>Остаток кег на точке:</b></span><span><b>${rem20+rem30+rem50} шт.</b></span></div>
+  <div class="line"><span>20 л / 30 л / 50 л:</span><span><b>${rem20} / ${rem30} / ${rem50} шт.</b></span></div>
   <div class="rule"></div>
   <div class="line"><span>Сдал: _________</span><span>Принял: _________</span></div>
  `;
@@ -3471,15 +3537,15 @@ function getFilteredSalesStatsData(){
   if(o.payMethod==='Перевод') transferPaid+=paid;
   else cashPaid+=paid;
   totalDebt+=Number(o.debtAdded||0);
-  totalKegs+=getOpKegs30(o)+getOpKegs50(o);
-  totalRet+=Number(o.ret30||0)+Number(o.ret50||0);
+  totalKegs+=getOpKegs20(o)+getOpKegs30(o)+getOpKegs50(o);
+  totalRet+=Number(o.ret20||0)+Number(o.ret30||0)+Number(o.ret50||0);
 
   (o.items||[]).forEach(it=>{
    const key=it.productName||'Сорт';
    if(!byProd[key]) byProd[key]={liters:0,amount:0,kegs:0};
    byProd[key].liters+=Number(it.liters||0);
    byProd[key].amount+=Number(it.subtotal||0);
-   byProd[key].kegs+=Number(it.k30||0)+Number(it.k50||0);
+   byProd[key].kegs+=Number(it.k20||0)+Number(it.k30||0)+Number(it.k50||0);
   });
  });
 
@@ -3724,6 +3790,7 @@ $('doBrewBtn').onclick=()=>{
 
 /* ==================== СКЛАД И ТОЧКИ ==================== */
 $('setKegs').onclick=()=>{
+ db.kegs20=Math.max(0,Math.floor(Number($('stock20').value||0)));
  db.kegs30=Math.max(0,Math.floor(Number($('stock30').value||0)));
  db.kegs50=Math.max(0,Math.floor(Number($('stock50').value||0)));
  save();
@@ -3878,7 +3945,8 @@ window.openPointDetailsModal=id=>{
 
  const kmap=kegsByPoint();
  const dmap=debtsByPoint();
- const kCur=kmap[pt.id]||{k30:0,k50:0};
+ const kCur=kmap[pt.id]||{k20:0,k30:0,k50:0};
+ const cur20=Math.max(0,Number(kCur.k20||0));
  const cur30=Math.max(0,Number(kCur.k30||0));
  const cur50=Math.max(0,Number(kCur.k50||0));
  const curDebt=Math.max(0,Number(dmap[pt.id]?.debt||0));
@@ -3901,12 +3969,12 @@ window.openPointDetailsModal=id=>{
     <div class="op-beer-row">
      <div>
       <div class="op-beer-name">🍺 ${esc(it.productName)}</div>
-      <div class="op-beer-meta">${fmt(it.liters)} л × ${fmt(it.price)} ₸ (30л: ${it.k30||0}, 50л: ${it.k50||0})</div>
+      <div class="op-beer-meta">${fmt(it.liters)} л × ${fmt(it.price)} ₸ (20л: ${it.k20||0}, 30л: ${it.k30||0}, 50л: ${it.k50||0})</div>
      </div>
      <div class="op-beer-sum">${money(it.subtotal)}</div>
     </div>
    `).join('');
-   const hasRet=Number(o.ret30||0)>0||Number(o.ret50||0)>0;
+   const hasRet=Number(o.ret20||0)>0||Number(o.ret30||0)>0||Number(o.ret50||0)>0;
    const hasDebt=Number(o.debtAdded||0)>0;
    return `
     <div class="op-card-box" style="margin:8px 0">
@@ -3917,7 +3985,7 @@ window.openPointDetailsModal=id=>{
       <span class="pill ${hasDebt?'debt':'pay-method'}">${esc(o.payMethod||'Отгрузка')}</span>
      </div>
      ${itemsList?`<div class="op-beer-box">${itemsList}</div>`:''}
-     ${hasRet?`<div class="op-keg-return-box"><span>↩️ Возврат кег</span><b>30л: ${o.ret30||0} шт. · 50л: ${o.ret50||0} шт.</b></div>`:''}
+     ${hasRet?`<div class="op-keg-return-box"><span>↩️ Возврат кег</span><b>20л: ${o.ret20||0} шт. · 30л: ${o.ret30||0} шт. · 50л: ${o.ret50||0} шт.</b></div>`:''}
      ${Number(o.totalAmount||0)>0?`
       <div class="op-pay-box ${hasDebt?'is-debt':'is-paid'}">
        <span>Итого: <b>${money(o.totalAmount)}</b> · Оплачено: <b>${money(o.paidAmount)}</b></span>
@@ -3961,7 +4029,7 @@ window.openPointDetailsModal=id=>{
 
   <div class="summary-strip" style="margin:8px 0 12px">
    <div class="sum-box"><small>Куплено пива</small><b>${fmt(sumLiters)} л</b><span class="muted">На сумму: ${money(sumBought)}</span></div>
-   <div class="sum-box"><small>Кег на точке</small><b>${cur30+cur50} шт.</b><span class="muted">30л: ${cur30} · 50л: ${cur50}</span></div>
+   <div class="sum-box"><small>Кег на точке</small><b>${cur20+cur30+cur50} шт.</b><span class="muted">20л: ${cur20} · 30л: ${cur30} · 50л: ${cur50}</span></div>
    <div class="sum-box" style="${curDebt>0?'border-top-color:var(--red)':''}"><small>Оплачено / Остаток</small><b style="color:#6be0a9">${money(sumPaid)}</b><span class="muted">Остаток: <b style="color:${curDebt>0?'var(--red)':'var(--ink)'}">${money(curDebt)}</b></span></div>
   </div>
 
@@ -4048,6 +4116,7 @@ function revertOpEffects(op){
    const prod=db.products.find(p=>p.id===item.productId)||db.products.find(p=>p.name===item.productName);
    if(prod) prod.qty=Number(prod.qty||0)+Number(item.liters||0);
   });
+  db.kegs20=Math.max(0,Number(db.kegs20||0)+getOpKegs20(op)-Number(op.ret20||0));
   db.kegs30=Math.max(0,Number(db.kegs30||0)+getOpKegs30(op)-Number(op.ret30||0));
   db.kegs50=Math.max(0,Number(db.kegs50||0)+getOpKegs50(op)-Number(op.ret50||0));
  }else if(op.type==='brew'){
@@ -4090,7 +4159,8 @@ window.openEditOp=id=>{
   const itemsFields=(op.items||[]).map((it,idx)=>`
    <div class="beer-row" data-idx="${idx}">
     <div class="beer-row-title">${esc(it.productName)}</div>
-    <div class="threecol">
+    <div class="fourcol">
+     <div><label>Кег 20 л</label><input class="ed-k20" type="number" min="0" step="1" value="${it.k20||0}"></div>
      <div><label>Кег 30 л</label><input class="ed-k30" type="number" min="0" step="1" value="${it.k30||0}"></div>
      <div><label>Кег 50 л</label><input class="ed-k50" type="number" min="0" step="1" value="${it.k50||0}"></div>
      <div><label>Цена/л, ₸</label><input class="ed-price" type="number" min="0" step="1" value="${it.price||0}"></div>
@@ -4102,7 +4172,8 @@ window.openEditOp=id=>{
    ${dateInputHtml}
    <label>Торговая точка</label><select id="edPoint">${ptOpts}</select>
    ${itemsFields||'<div class="muted" style="margin-top:8px">Позиций отгрузки пива нет (только возврат тары).</div>'}
-   <div class="twocol">
+   <div class="threecol">
+    <div><label>Возврат пустых 20 л</label><input id="edRet20" type="number" min="0" step="1" value="${op.ret20||0}"></div>
     <div><label>Возврат пустых 30 л</label><input id="edRet30" type="number" min="0" step="1" value="${op.ret30||0}"></div>
     <div><label>Возврат пустых 50 л</label><input id="edRet50" type="number" min="0" step="1" value="${op.ret50||0}"></div>
    </div>
@@ -4133,17 +4204,20 @@ window.openEditOp=id=>{
    itemDivs.forEach(div=>{
     const i=Number(div.dataset.idx);
     const it=op.items[i];
+    it.k20=Math.max(0,Math.floor(Number(div.querySelector('.ed-k20').value||0)));
     it.k30=Math.max(0,Math.floor(Number(div.querySelector('.ed-k30').value||0)));
     it.k50=Math.max(0,Math.floor(Number(div.querySelector('.ed-k50').value||0)));
-    it.liters=calcKegLiters(it.k30,it.k50);
+    it.liters=calcKegLiters(it.k20,it.k30,it.k50);
     it.price=Math.max(0,Number(div.querySelector('.ed-price').value||0));
     it.subtotal=Math.round(it.liters*it.price);
    });
 
-   op.totalK30=(op.items||[]).reduce((s,x)=>s+x.k30,0);
-   op.totalK50=(op.items||[]).reduce((s,x)=>s+x.k50,0);
+   op.totalK20=(op.items||[]).reduce((s,x)=>s+(x.k20||0),0);
+   op.totalK30=(op.items||[]).reduce((s,x)=>s+(x.k30||0),0);
+   op.totalK50=(op.items||[]).reduce((s,x)=>s+(x.k50||0),0);
    op.totalLiters=(op.items||[]).reduce((s,x)=>s+x.liters,0);
    op.totalAmount=(op.items||[]).reduce((s,x)=>s+x.subtotal,0);
+   op.ret20=Math.max(0,Math.floor(Number($('edRet20').value||0)));
    op.ret30=Math.max(0,Math.floor(Number($('edRet30').value||0)));
    op.ret50=Math.max(0,Math.floor(Number($('edRet50').value||0)));
    op.payMethod=$('edPayMethod').value;
@@ -4157,6 +4231,7 @@ window.openEditOp=id=>{
     const prod=db.products.find(p=>p.id===item.productId)||db.products.find(p=>p.name===item.productName);
     if(prod) prod.qty=Math.max(0,Number(prod.qty||0)-item.liters);
    });
+   db.kegs20=Math.max(0,Number(db.kegs20||0)-op.totalK20+op.ret20);
    db.kegs30=Math.max(0,Number(db.kegs30||0)-op.totalK30+op.ret30);
    db.kegs50=Math.max(0,Number(db.kegs50||0)-op.totalK50+op.ret50);
 
@@ -4563,19 +4638,22 @@ function render(){
  const dmap=debtsByPoint();
  const smap=salesByPoint();
 
+ const client20=Object.values(kmap).reduce((s,x)=>s+Math.max(0,Number(x.k20||0)),0);
  const client30=Object.values(kmap).reduce((s,x)=>s+Math.max(0,Number(x.k30||0)),0);
  const client50=Object.values(kmap).reduce((s,x)=>s+Math.max(0,Number(x.k50||0)),0);
+ const wh20=Math.max(0,Number(db.kegs20||0));
  const wh30=Math.max(0,Number(db.kegs30||0));
  const wh50=Math.max(0,Number(db.kegs50||0));
+ const total20=wh20+client20;
  const total30=wh30+client30;
  const total50=wh50+client50;
 
- $('mTotal').textContent=total30+total50;
- $('mTotalSplit').innerHTML=`30л: <b>${total30}</b> · 50л: <b>${total50}</b>`;
- $('mWarehouse').textContent=wh30+wh50;
- $('mWarehouseSplit').innerHTML=`30л: <b>${wh30}</b> · 50л: <b>${wh50}</b>`;
- $('mClients').textContent=client30+client50;
- $('mClientsSplit').innerHTML=`30л: <b>${client30}</b> · 50л: <b>${client50}</b>`;
+ $('mTotal').textContent=total20+total30+total50;
+ $('mTotalSplit').innerHTML=`20л: <b>${total20}</b> · 30л: <b>${total30}</b> · 50л: <b>${total50}</b>`;
+ $('mWarehouse').textContent=wh20+wh30+wh50;
+ $('mWarehouseSplit').innerHTML=`20л: <b>${wh20}</b> · 30л: <b>${wh30}</b> · 50л: <b>${wh50}</b>`;
+ $('mClients').textContent=client20+client30+client50;
+ $('mClientsSplit').innerHTML=`20л: <b>${client20}</b> · 30л: <b>${client30}</b> · 50л: <b>${client50}</b>`;
 
  const totalBeerLiters=db.products.reduce((s,p)=>s+Number(p.qty||0),0);
  $('mBeer').textContent=fmt(totalBeerLiters)+' л';
@@ -4624,19 +4702,20 @@ function render(){
     const isToday=pl.date===t;
     const isTom=pl.date===addDaysIso(1);
     const dayTag=isOver?`Просроч. ${fmtDateRu(pl.date)}`:(isToday?'Сегодня':(isTom?'Завтра':fmtDateRu(pl.date)));
-    const itemsBrief=(pl.items||[]).map(i=>`${esc(i.productName)} ${fmt(calcKegLiters(i.k30||0,i.k50||0))}л`).join(', ')||'Возврат кег';
+    const itemsBrief=(pl.items||[]).map(i=>`${esc(i.productName)} ${fmt(calcKegLiters(i.k20||0,i.k30||0,i.k50||0))}л`).join(', ')||'Возврат кег';
     return `<div class="home-plan-row ${isOver||isToday?'is-urgent':''}"><span class="home-plan-day">${esc(dayTag)}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(pl.pointName)}</b> · ${itemsBrief}</span>${pl.zone?`<span class="pill zone">${esc(pl.zone)}</span>`:''}</div>`;
    }).join('')+(homeCardPlans.length>5?`<div class="muted" style="text-align:right">Ещё заявок: ${homeCardPlans.length-5} · Нажмите для всего списка →</div>`:'');
   }
  }
 
+ $('stock20').value=wh20;
  $('stock30').value=wh30;
  $('stock50').value=wh50;
  $('kegStockSummary').innerHTML=`
   <div class="calc" style="margin-top:10px">
-   <div class="row"><span>Всего кег в обороте (склад + точки):</span><b>${total30+total50} шт. (30л: ${total30}, 50л: ${total50})</b></div>
-   <div class="row" style="margin-top:4px"><span>На складе:</span><b>${wh30+wh50} шт. (30л: ${wh30}, 50л: ${wh50})</b></div>
-   <div class="row" style="margin-top:4px"><span>У торговых точек:</span><b>${client30+client50} шт. (30л: ${client30}, 50л: ${client50})</b></div>
+   <div class="row"><span>Всего кег в обороте (склад + точки):</span><b>${total20+total30+total50} шт. (20л: ${total20}, 30л: ${total30}, 50л: ${total50})</b></div>
+   <div class="row" style="margin-top:4px"><span>На складе:</span><b>${wh20+wh30+wh50} шт. (20л: ${wh20}, 30л: ${wh30}, 50л: ${wh50})</b></div>
+   <div class="row" style="margin-top:4px"><span>У торговых точек:</span><b>${client20+client30+client50} шт. (20л: ${client20}, 30л: ${client30}, 50л: ${client50})</b></div>
   </div>
  `;
 
@@ -4737,13 +4816,13 @@ function renderOpCard(o){
    <div class="op-beer-row">
     <div>
      <div class="op-beer-name">🍺 ${esc(it.productName)}</div>
-     <div class="op-beer-meta">${fmt(it.liters)} л × ${fmt(it.price)} ₸ · 30л: ${it.k30||0} шт., 50л: ${it.k50||0} шт.</div>
+     <div class="op-beer-meta">${fmt(it.liters)} л × ${fmt(it.price)} ₸ · 20л: ${it.k20||0} шт., 30л: ${it.k30||0} шт., 50л: ${it.k50||0} шт.</div>
     </div>
     <div class="op-beer-sum">${money(it.subtotal)}</div>
    </div>
   `).join('');
 
-  const hasRet=Number(o.ret30||0)>0||Number(o.ret50||0)>0;
+  const hasRet=Number(o.ret20||0)>0||Number(o.ret30||0)>0||Number(o.ret50||0)>0;
   const hasDebt=Number(o.debtAdded||0)>0;
   const payBadgeClass=hasDebt?'debt':'pay-method';
   const payLabel=o.payMethod?`${o.payMethod}${hasDebt?' · остаток '+money(o.debtAdded):' · оплачено'}`:(o.payStatus||'Отгрузка');
@@ -4758,7 +4837,7 @@ function renderOpCard(o){
      <span class="pill ${payBadgeClass}">${esc(payLabel)}</span>
     </div>
     ${itemsList?`<div class="op-beer-box">${itemsList}</div>`:''}
-    ${hasRet?`<div class="op-keg-return-box"><span>↩️ Возврат пустых кег</span><b>30л: ${o.ret30||0} шт. · 50л: ${o.ret50||0} шт.</b></div>`:''}
+    ${hasRet?`<div class="op-keg-return-box"><span>↩️ Возврат пустых кег</span><b>20л: ${o.ret20||0} шт. · 30л: ${o.ret30||0} шт. · 50л: ${o.ret50||0} шт.</b></div>`:''}
     ${Number(o.totalAmount||0)>0?`
      <div class="op-pay-box ${hasDebt?'is-debt':'is-paid'}">
       <span>Итого: <b>${money(o.totalAmount)}</b> · Оплачено: <b>${money(o.paidAmount)}</b></span>
