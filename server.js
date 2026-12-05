@@ -16,6 +16,14 @@ app.get('/sw.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'sw.js'));
 });
 
+app.get('/vendor/qrcode.js', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules/qrcode-generator/dist/qrcode.js'));
+});
+
+app.get('/vendor/jsQR.js', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules/jsqr/dist/jsQR.js'));
+});
+
 app.use((_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });

@@ -186,8 +186,8 @@ main section.anim-from-left{animation:tabSlideFromLeft .22s cubic-bezier(0.16,1,
  padding:5px 8px calc(6px + env(safe-area-inset-bottom));
 }
 .tabs{
- display:grid;
- grid-template-columns:repeat(5,minmax(0,1fr));
+ display:flex;
+ justify-content:center;
  gap:4px;
  max-width:680px;
  margin:0 auto;
@@ -201,7 +201,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  outline:2px solid var(--green);outline-offset:2px;
 }
 .tab{
- min-width:0;min-height:48px;
+ flex:1 1 0;max-width:136px;min-width:0;min-height:48px;
  background:transparent;
  color:var(--muted);
  padding:6px 4px 5px;
@@ -550,6 +550,12 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:16px 12px 6
  #printArea.report th{background:#eee}
  #printArea.report .rep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
  #printArea.report .rep-box{border:1px solid #666;border-radius:4px;padding:6px 8px}
+ #printArea.qr-labels{width:100%;max-width:196mm;margin:0 auto;padding:2mm 0}
+ #printArea.qr-labels .qr-print-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+ #printArea.qr-labels .qr-print-card{border:1px dashed #888;border-radius:3mm;padding:3.5mm;text-align:center;page-break-inside:avoid;break-inside:avoid;background:#fff;color:#000}
+ #printArea.qr-labels .qr-print-card img{width:34mm;height:34mm;display:block;margin:0 auto 2mm;image-rendering:pixelated}
+ #printArea.qr-labels .qr-print-code{font:bold 14px monospace;color:#000}
+ #printArea.qr-labels .qr-print-vol{font:bold 11px Arial,sans-serif;color:#222;margin-top:1mm}
 }
 
 .home-plan-card{
@@ -628,7 +634,99 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:16px 12px 6
 .op-pay-box.is-paid{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);color:#a7f3d0}
 .op-pay-box.is-debt{background:rgba(248,113,113,0.09);border:1px solid rgba(248,113,113,0.26);color:#fecaca}
 .op-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+
+/* ==================== МОДУЛЬ QR-МАРКИРОВКИ КЕГ ==================== */
+.user-chip .role-tag.brewer{background:var(--amber-soft);color:var(--amber-bright);border-color:rgba(245,158,11,0.28)}
+.sync-pill.offline{background:var(--red-soft);color:#fca5a5;border-color:rgba(248,113,113,0.3)}
+.home-qr-card{
+ margin-top:12px;background:linear-gradient(135deg,rgba(16,185,129,0.08) 0%,var(--card) 75%);
+ border:1px solid rgba(16,185,129,0.24);border-radius:18px;padding:14px 16px;
+}
+.home-qr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.home-qr-title{font-size:14.5px;font-weight:750;color:var(--green-bright);display:flex;align-items:center;gap:8px}
+.home-qr-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:460px){.home-qr-actions{grid-template-columns:1fr}}
+.qr-subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 14px}
+@media(max-width:560px){.qr-subtabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qr-subtab{
+ padding:9px 10px;min-height:40px;border-radius:11px;font-size:12.5px;font-weight:650;
+ background:var(--card-elevated);color:var(--muted);border:1px solid var(--line);
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;
+}
+.qr-subtab:hover{color:var(--ink);border-color:var(--line-strong)}
+.qr-subtab.active{background:var(--green-soft);color:var(--green-bright);border-color:rgba(16,185,129,0.38)}
+
+.qr-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.qr-role-btn{
+ padding:10px 12px;min-height:42px;border-radius:11px;font-weight:700;font-size:13px;
+ background:#0e1218;color:var(--muted);border:1.5px solid var(--line-strong);
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.qr-role-btn.active.brewer{background:var(--amber-soft);color:var(--amber-bright);border-color:rgba(245,158,11,0.45)}
+.qr-role-btn.active.driver{background:var(--blue-soft);color:var(--blue);border-color:rgba(96,165,250,0.45)}
+
+.qr-cam-box{
+ position:relative;width:100%;max-width:460px;margin:10px auto;aspect-ratio:4/3;
+ background:#05070a;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+}
+.qr-cam-box video{width:100%;height:100%;object-fit:cover;display:block}
+.qr-cam-box canvas{display:none}
+.qr-cam-reticle{
+ position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;
+}
+.qr-reticle-frame{
+ width:min(58%,220px);aspect-ratio:1/1;position:relative;
+ border:2px dashed rgba(255,255,255,0.28);border-radius:18px;
+ box-shadow:0 0 0 9999px rgba(4,6,9,0.34);
+ transition:border-color .18s ease,transform .18s ease;
+}
+.qr-cam-box.scan-ok .qr-reticle-frame{border-color:var(--green-bright);border-style:solid;transform:scale(1.03)}
+.qr-cam-box.scan-err .qr-reticle-frame{border-color:var(--red);border-style:solid}
+.qr-cam-placeholder{
+ position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:8px;padding:18px;text-align:center;color:var(--muted);font-size:13px;background:#090c11;
+}
+.qr-scan-result{
+ border-radius:14px;padding:12px 14px;margin:10px 0;border:1px solid var(--line-strong);background:#0e1218;
+}
+.qr-scan-result.ok{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.35)}
+.qr-scan-result.err{background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.35)}
+.qr-scan-result.warn{background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.35)}
+
+.qr-keg-card{
+ background:#0e1218;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.qr-keg-thumb{
+ width:54px;height:54px;border-radius:10px;background:#fff;padding:3px;flex-shrink:0;
+ display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line-strong);
+}
+.qr-keg-thumb canvas,.qr-keg-thumb img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.qr-keg-check{width:18px!important;min-height:18px!important;height:18px;flex-shrink:0;accent-color:var(--green)}
+
+.pill.qr-new{background:rgba(255,255,255,0.06);color:var(--ink-soft);border-color:var(--line-strong)}
+.pill.qr-empty-br{background:var(--teal-soft);color:var(--teal);border-color:rgba(45,212,191,0.28)}
+.pill.qr-full-br{background:var(--green-soft);color:var(--green-bright);border-color:rgba(16,185,129,0.32)}
+.pill.qr-full-dr{background:var(--blue-soft);color:var(--blue);border-color:rgba(96,165,250,0.32)}
+.pill.qr-full-sh{background:var(--purple-soft);color:var(--purple);border-color:rgba(167,139,250,0.32)}
+.pill.qr-empty-dr{background:var(--amber-soft);color:var(--amber-bright);border-color:rgba(245,158,11,0.32)}
+
+.qr-labels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.qr-label-preview{
+ background:#ffffff;color:#090b0e;border-radius:12px;padding:10px;text-align:center;
+ border:1px solid var(--line-strong);display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+.qr-label-preview img{width:124px;height:124px;display:block;image-rendering:pixelated}
+.qr-label-code{font-family:var(--font-mono);font-weight:800;font-size:15px;letter-spacing:0.03em;color:#090b0e;line-height:1.1}
+.qr-label-vol{font-family:var(--font-sans);font-weight:700;font-size:12px;color:#1f2937;background:#e5e7eb;padding:2px 8px;border-radius:6px}
+.qr-conflict-box{
+ background:rgba(248,113,113,0.09);border:1px solid rgba(248,113,113,0.3);border-radius:14px;
+ padding:12px 14px;margin:10px 0;color:#fecaca;font-size:13px;
+}
 </style>
+<script src="/vendor/qrcode.js"></script>
+<script src="/vendor/jsQR.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -690,6 +788,10 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:16px 12px 6
   </button>
   <div class="hdr-dropdown hidden" id="hdrDropdownMenu" role="menu">
    <div class="hdr-drop-head" id="hdrMenuUserMeta">Аккаунт: admin1</div>
+   <button type="button" class="hdr-drop-item" id="menuOpenQrBtn" role="menuitem">
+    <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 14h3M14 19v2M18 18v3h3"/></svg>
+    <span>QR-кеги и сканер</span>
+   </button>
    <button type="button" class="hdr-drop-item" id="menuOpenSettingsBtn" role="menuitem">
     <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span>Настройки</span>
@@ -736,6 +838,26 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:16px 12px 6
  <span>Планировка и заявки</span>
  <span id="homePlanBtnBadge"></span>
 </button>
+<div class="home-qr-card" id="homeQrCard">
+ <div class="home-qr-head">
+  <span class="home-qr-title">
+   <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 14h3M14 19v2M18 18v3h3"/></svg>
+   <span>QR-учёт кег</span>
+  </span>
+  <span class="pill" id="homeQrSummaryPill">0 кег</span>
+ </div>
+ <div class="home-qr-actions">
+  <button type="button" class="primary" style="margin-top:0" onclick="openQrFromHome('scanner')">
+   <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+   <span>Сканер QR-кег</span>
+  </button>
+  <button type="button" class="secondary" onclick="openQrFromHome('registry')">
+   <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7v7h-7z"/></svg>
+   <span>Реестр и этикетки</span>
+  </button>
+ </div>
+ <div id="homeQrOfflineNote" class="muted hidden" style="margin-top:8px"></div>
+</div>
 <div class="card accent-teal" data-card-id="home_recent"><h2>Последние операции</h2><div id="recent" class="empty">Операций пока нет.</div></div>
 </section>
 
@@ -914,6 +1036,7 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:16px 12px 6
 </div>
 <button class="secondary" id="setKegs" style="width:100%;margin-top:10px">Сохранить начальный остаток</button>
 <div id="kegStockSummary"></div>
+<button type="button" class="blue-btn" style="width:100%;margin-top:10px" onclick="openQrFromHome('registry')">Открыть QR-маркировку кег и сканер →</button>
 </div>
 
 <div class="card" data-card-id="stock_products">
@@ -1167,6 +1290,239 @@ footer{text-align:center;color:var(--muted);font-size:11.5px;padding:16px 12px 6
  <button type="button" class="danger" id="resetAllBtn" style="width:100%;margin-top:12px">Очистить операции и сбросить остатки</button>
 </div>
 </section>
+
+<!-- QR-МАРКИРОВКА И УЧЁТ КЕГ -->
+<section id="qr" class="hidden">
+<div class="card" style="padding:14px 18px">
+ <div class="row" style="flex-wrap:wrap">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+   <button type="button" class="secondary sm-btn" onclick="goBackToHome()">← Главная</button>
+   <h2 style="margin:0">QR-учёт кег</h2>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+   <span id="qrNetBadge" class="pill">Онлайн</span>
+   <span id="qrQueueBadge" class="pill hidden">Офлайн: 0</span>
+  </div>
+ </div>
+
+ <div class="qr-subtabs" id="qrSubtabs">
+  <button type="button" class="qr-subtab active" data-qrview="scanner">📷 Сканер</button>
+  <button type="button" class="qr-subtab" data-qrview="registry">🛢️ Реестр кег</button>
+  <button type="button" class="qr-subtab" data-qrview="labels">🖨️ Печать QR / PDF</button>
+  <button type="button" class="qr-subtab" data-qrview="history">📜 Журнал QR</button>
+ </div>
+
+ <div id="qrConflictBanner" class="qr-conflict-box hidden"></div>
+</div>
+
+<!-- 1. СКАНЕР QR-КОДОВ -->
+<div id="qrViewScanner" class="card" data-card-id="qr_scanner_card">
+ <div class="row card-hdr-bar" style="flex-wrap:wrap">
+  <h2 style="margin:0">Сканер QR-кег</h2>
+  <span id="qrScannerRoleBadge" class="pill">—</span>
+ </div>
+
+ <div id="qrRoleSwitchBox" class="hidden">
+  <label style="margin-top:2px">Режим сканирования (для владельца)</label>
+  <div class="qr-role-switch" id="qrOwnerModeBtns">
+   <button type="button" class="qr-role-btn active brewer" data-qrmode="brewer">🍺 Режим: Пивовар</button>
+   <button type="button" class="qr-role-btn driver" data-qrmode="driver">🚚 Режим: Водитель</button>
+  </div>
+ </div>
+
+ <div id="qrScannerShopBox" class="hidden">
+  <label style="margin-top:4px">Магазин / торговая точка (для доставки полной кеги водителем)</label>
+  <select id="qrScanPointSelect"></select>
+ </div>
+
+ <div id="qrScannerProductBox" class="hidden">
+  <label style="margin-top:4px">Сорт пива при розливе на пивоварне (необязательно)</label>
+  <select id="qrScanProductSelect"></select>
+ </div>
+
+ <div id="qrCamWrap" class="qr-cam-box">
+  <video id="qrVideo" playsinline muted autoplay></video>
+  <canvas id="qrCanvas"></canvas>
+  <div class="qr-cam-reticle"><div class="qr-reticle-frame"></div></div>
+  <div id="qrCamPlaceholder" class="qr-cam-placeholder">
+   <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+   <div>Нажмите <b>«Включить камеру»</b> для непрерывного сканирования QR-кодов на Android или ПК</div>
+  </div>
+ </div>
+
+ <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+  <button type="button" class="primary" style="margin-top:0;width:auto;min-width:190px" id="qrToggleCamBtn">📷 Включить камеру</button>
+  <button type="button" class="secondary sm-btn hidden" id="qrSwitchCamBtn">🔄 Сменить камеру</button>
+  <button type="button" class="secondary sm-btn hidden" id="qrTorchBtn">🔦 Фонарик</button>
+ </div>
+
+ <div style="margin-top:10px">
+  <label class="perm-check" style="width:100%">
+   <input type="checkbox" id="qrContinuousCheck" checked>
+   <span>Непрерывное сканирование нескольких кег (защита от случайного дубля кадра 3.5 сек)</span>
+  </label>
+ </div>
+
+ <div id="qrScanCooldownBar" class="notice info hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+  <span id="qrScanCooldownText">Пауза перед повтором...</span>
+  <button type="button" class="secondary sm-btn" id="qrForceRepeatBtn">Повторить скан сейчас</button>
+ </div>
+
+ <div id="qrScanResultBox" class="qr-scan-result hidden"></div>
+
+ <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+  <label style="margin-top:0">Ручной ввод UUID или номера кеги (если камера недоступна)</label>
+  <div style="display:flex;gap:8px">
+   <input id="qrManualInput" placeholder="KG-0001 или UUID кеги">
+   <button type="button" class="secondary" style="white-space:nowrap" id="qrManualScanBtn">Сканировать</button>
+  </div>
+ </div>
+
+ <h3 style="margin-top:14px">Сканирования текущей сессии</h3>
+ <div id="qrSessionFeed" class="empty">Наведите камеру на QR-код кеги для начала работы.</div>
+</div>
+
+<!-- 2. РЕЕСТР КЕГ -->
+<div id="qrViewRegistry" class="card hidden" data-card-id="qr_registry_card">
+ <div class="row card-hdr-bar" style="flex-wrap:wrap">
+  <h2 style="margin:0">Реестр маркированных кег</h2>
+  <button type="button" class="blue-btn sm-btn" id="qrRegGoPrintSelectedBtn">🖨️ Печать выбранных (PDF)</button>
+ </div>
+
+ <div class="summary-strip" id="qrStatsStrip"></div>
+
+ <div id="qrCreateCard" style="background:#0e1218;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0">
+  <h3 style="margin-top:0">Создать кеги (поштучно и массово)</h3>
+  <div class="threecol">
+   <div>
+    <label>Количество, шт.</label>
+    <input id="qrCreateCount" type="number" min="1" max="500" step="1" value="1">
+   </div>
+   <div>
+    <label>Объём кеги</label>
+    <select id="qrCreateVol">
+     <option value="20">20 л</option>
+     <option value="30" selected>30 л</option>
+     <option value="50">50 л</option>
+    </select>
+   </div>
+   <div style="display:flex;align-items:flex-end">
+    <button type="button" class="primary" style="margin-top:0" id="qrCreateBtn">+ Создать с UUID и QR</button>
+   </div>
+  </div>
+  <div class="muted" style="margin-top:7px">Автоматическая нумерация <code>KG-0001</code>, <code>KG-0002</code>... каждой кеге присваивается уникальный неизменяемый UUID.</div>
+ </div>
+
+ <div class="threecol" style="margin-top:10px">
+  <div>
+   <label>Поиск по номеру / точке / UUID</label>
+   <input id="qrRegSearch" placeholder="Например, KG-0005">
+  </div>
+  <div>
+   <label>Статус кеги</label>
+   <select id="qrRegStateFilter">
+    <option value="all">Все статусы</option>
+    <option value="new">Новая</option>
+    <option value="empty_brewery">Пустая на пивоварне</option>
+    <option value="full_brewery">Полная на пивоварне</option>
+    <option value="full_driver">Полная у водителя</option>
+    <option value="full_shop">Полная в магазине</option>
+    <option value="empty_driver">Пустая у водителя</option>
+   </select>
+  </div>
+  <div>
+   <label>Объём</label>
+   <select id="qrRegVolFilter">
+    <option value="all">Все объёмы</option>
+    <option value="20">20 л</option>
+    <option value="30">30 л</option>
+    <option value="50">50 л</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="row" style="margin-top:10px;flex-wrap:wrap">
+  <span class="muted" id="qrRegFoundInfo">Найдено: 0 шт.</span>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+   <button type="button" class="secondary sm-btn" id="qrSelectFilteredBtn">Выбрать отфильтрованные</button>
+   <button type="button" class="secondary sm-btn" id="qrClearSelectedBtn">Снять выбор</button>
+  </div>
+ </div>
+
+ <div id="qrRegistryList" style="margin-top:8px"></div>
+</div>
+
+<!-- 3. ГЕНЕРАТОР ЭТИКЕТОК И PDF -->
+<div id="qrViewLabels" class="card hidden" data-card-id="qr_labels_card">
+ <h2 style="margin-bottom:6px">Генератор и массовая печать QR-этикеток</h2>
+ <div class="notice info" style="margin-top:6px">
+  В QR-коде содержится <b>только уникальный UUID</b> кеги (без статуса и местонахождения). На этикетке отображаются: <b>QR-код, номер кеги и объём</b>. Повторная печать потерянной этикетки сохраняет исходный UUID.
+ </div>
+
+ <div class="threecol">
+  <div>
+   <label>Какие кеги печатать</label>
+   <select id="qrPrintScope">
+    <option value="selected">Выбранные в реестре</option>
+    <option value="new">Все со статусом «Новая»</option>
+    <option value="range">Диапазон номеров</option>
+    <option value="all">Все кеги в реестре</option>
+   </select>
+  </div>
+  <div>
+   <label>Формат листа PDF</label>
+   <select id="qrPrintLayout">
+    <option value="a4">Лист A4 (сетка 3×7 этикеток)</option>
+    <option value="thermal">Термоэтикетка 58×40 мм (по 1 на стр.)</option>
+   </select>
+  </div>
+  <div>
+   <label>Действие</label>
+   <button type="button" class="primary" style="margin-top:0" id="qrExportPdfBtn">📄 Скачать PDF этикеток</button>
+  </div>
+ </div>
+
+ <div id="qrPrintRangeBox" class="twocol hidden">
+  <div><label>С номера (число, напр. 1)</label><input id="qrRangeFrom" type="number" min="1" step="1" value="1"></div>
+  <div><label>По номер (число, напр. 21)</label><input id="qrRangeTo" type="number" min="1" step="1" value="21"></div>
+ </div>
+
+ <div class="row" style="margin-top:10px;flex-wrap:wrap">
+  <span class="muted" id="qrLabelsCountInfo">К печати: 0 этикеток</span>
+  <button type="button" class="secondary sm-btn" id="qrBrowserPrintLabelsBtn">🖨️ Печать через браузер</button>
+ </div>
+
+ <div id="qrLabelsPreviewGrid" class="qr-labels-grid"></div>
+</div>
+
+<!-- 4. ЖУРНАЛ ОПЕРАЦИЙ QR -->
+<div id="qrViewHistory" class="card hidden" data-card-id="qr_history_card">
+ <div class="row card-hdr-bar" style="flex-wrap:wrap">
+  <h2 style="margin:0">История QR-перемещений</h2>
+  <span class="pill">Неудаляемый журнал</span>
+ </div>
+ <div class="twocol">
+  <div>
+   <label>Поиск по номеру кеги / пользователю / точке</label>
+   <input id="qrHistSearch" placeholder="KG-0001, логин или магазин">
+  </div>
+  <div>
+   <label>Фильтр по новому статусу</label>
+   <select id="qrHistStateFilter">
+    <option value="all">Все операции</option>
+    <option value="empty_brewery">Пустая на пивоварне</option>
+    <option value="full_brewery">Полная на пивоварне</option>
+    <option value="full_driver">Полная у водителя</option>
+    <option value="full_shop">Полная в магазине</option>
+    <option value="empty_driver">Пустая у водителя</option>
+    <option value="conflicts">Только с конфликтами</option>
+   </select>
+  </div>
+ </div>
+ <div id="qrHistoryList" style="margin-top:10px"></div>
+</div>
+</section>
+
 <footer>KegControl 1.4 Cloud · <span id="footerUserInfo">Авторизован</span></footer>
 </main>
 <nav class="bottom-nav" aria-label="Навигация">
@@ -1312,6 +1668,7 @@ const CLIENT_ID_KEY='kegcontrol_google_client_id';
 const DRIVE_META_KEY='kegcontrol_drive_meta_v1';
 const BIO_CREDS_KEY='kegcontrol_bio_creds_v1';
 const COLLAPSED_CARDS_KEY='kegcontrol_collapsed_cards_v1';
+const OFFLINE_QR_QUEUE_KEY='kegcontrol_qr_offline_queue_v1';
 const DRIVE_FILE_NAME='kegcontrol_shared_db.json';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
 
@@ -1323,6 +1680,7 @@ const ALL_TABS=[
  {id:'home',label:'Главная'},
  {id:'points',label:'Точки'},
  {id:'history',label:'История'},
+ {id:'qr',label:'QR-кеги и сканер'},
  {id:'settings',label:'Настройки'},
  {id:'plan',label:'Планировка'},
  {id:'debts',label:'Долги'}
@@ -1332,28 +1690,70 @@ const ALL_ACTIONS=[
  {id:'edit_ops',label:'Редактировать и удалять операции'},
  {id:'edit_points_plans',label:'Редактировать точки и заявки'},
  {id:'manage_users_roles',label:'Управлять пользователями и ролями'},
- {id:'manage_system',label:'Сброс базы и экспорт/импорт JSON'}
+ {id:'manage_system',label:'Сброс базы и экспорт/импорт JSON'},
+ {id:'qr_manage_registry',label:'Создавать QR-кеги в реестре'},
+ {id:'qr_print_labels',label:'Печатать QR-этикетки (PDF)'},
+ {id:'qr_scan_brewer',label:'QR-сканирование (Пивовар)'},
+ {id:'qr_scan_driver',label:'QR-сканирование (Водитель)'}
 ];
 
 const DEFAULT_ROLES={
  owner:{
   id:'owner',
   title:'Владелец',
-  tabs:['stock','sale','home','points','history','settings','plan','debts'],
-  actions:['edit_ops','edit_points_plans','manage_users_roles','manage_system']
+  tabs:['stock','sale','home','points','history','qr','settings','plan','debts'],
+  actions:['edit_ops','edit_points_plans','manage_users_roles','manage_system','qr_manage_registry','qr_print_labels','qr_scan_brewer','qr_scan_driver']
+ },
+ brewer:{
+  id:'brewer',
+  title:'Пивовар',
+  tabs:['stock','home','qr','history','settings'],
+  actions:['qr_manage_registry','qr_print_labels','qr_scan_brewer']
  },
  driver:{
   id:'driver',
   title:'Водитель',
-  tabs:['stock','sale','home','points','history','settings','plan','debts'],
-  actions:[]
+  tabs:['stock','sale','home','points','history','qr','settings','plan','debts'],
+  actions:['qr_scan_driver']
  }
 };
 
 const DEFAULT_USERS=[
  {username:'admin1',pass:'augusttime@!08',role:'owner'},
+ {username:'brewer',pass:'1111',role:'brewer'},
  {username:'driver',pass:'1111',role:'driver'}
 ];
+
+const QR_STATE_META={
+ new:{label:'Новая (не отсканирована)',pill:'qr-new'},
+ empty_brewery:{label:'Пустая на пивоварне',pill:'qr-empty-br'},
+ full_brewery:{label:'Полная на пивоварне',pill:'qr-full-br'},
+ full_driver:{label:'Полная у водителя',pill:'qr-full-dr'},
+ full_shop:{label:'Полная в магазине',pill:'qr-full-sh'},
+ empty_driver:{label:'Пустая у водителя',pill:'qr-empty-dr'}
+};
+
+function genUuid(){
+ if(window.crypto&&typeof crypto.randomUUID==='function'){
+  return crypto.randomUUID();
+ }
+ const bytes=new Uint8Array(16);
+ if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(bytes);
+ else for(let i=0;i<16;i++) bytes[i]=Math.floor(Math.random()*256);
+ bytes[6]=(bytes[6]&0x0f)|0x40;
+ bytes[8]=(bytes[8]&0x3f)|0x80;
+ const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
+function formatKegCode(seq){
+ return 'KG-'+String(Math.max(1,Number(seq||1))).padStart(4,'0');
+}
+
+function parseKegSeqFromCode(code){
+ const m=String(code||'').match(/KG-(\d+)/i);
+ return m?Number(m[1]):0;
+}
 
 const defaultData=()=>({
  updatedAt:0,
@@ -1372,7 +1772,11 @@ const defaultData=()=>({
   {id:2,name:'Точка 2',zone:'Трасса',phone:'',addr:'',createdAt:2}
  ],
  plans:[],
- ops:[]
+ ops:[],
+ qrSeq:0,
+ kegUnits:[],
+ qrScans:[],
+ qrConflicts:[]
 });
 
 function normalizeDb(rawObj){
@@ -1385,6 +1789,9 @@ function normalizeDb(rawObj){
  if(!Array.isArray(merged.raw)) merged.raw=[];
  if(!Array.isArray(merged.points)) merged.points=[];
  if(!Array.isArray(merged.products)) merged.products=[];
+ if(!Array.isArray(merged.kegUnits)) merged.kegUnits=[];
+ if(!Array.isArray(merged.qrScans)) merged.qrScans=[];
+ if(!Array.isArray(merged.qrConflicts)) merged.qrConflicts=[];
 
  const oldRashid=merged.users.find(u=>u.username==='rashid');
  if(oldRashid&&!merged.users.some(u=>u.username==='admin1')){
@@ -1397,28 +1804,85 @@ function normalizeDb(rawObj){
  }
  if(!merged.roles.owner){
   merged.roles.owner=JSON.parse(JSON.stringify(DEFAULT_ROLES.owner));
- }else if(Array.isArray(merged.roles.owner.tabs)&&!merged.roles.owner.tabs.includes('debts')){
-  merged.roles.owner.tabs.push('debts');
+ }else{
+  if(!Array.isArray(merged.roles.owner.tabs)) merged.roles.owner.tabs=[...DEFAULT_ROLES.owner.tabs];
+  ['debts','qr'].forEach(tb=>{if(!merged.roles.owner.tabs.includes(tb)) merged.roles.owner.tabs.push(tb);});
+  if(!Array.isArray(merged.roles.owner.actions)) merged.roles.owner.actions=[...DEFAULT_ROLES.owner.actions];
+  ['qr_manage_registry','qr_print_labels','qr_scan_brewer','qr_scan_driver'].forEach(ac=>{
+   if(!merged.roles.owner.actions.includes(ac)) merged.roles.owner.actions.push(ac);
+  });
+ }
+ if(!merged.roles.brewer){
+  merged.roles.brewer=JSON.parse(JSON.stringify(DEFAULT_ROLES.brewer));
  }
  if(!merged.roles.driver){
   merged.roles.driver=JSON.parse(JSON.stringify(DEFAULT_ROLES.driver));
- }else if(!Array.isArray(merged.roles.driver.tabs)){
-  merged.roles.driver.tabs=['stock','sale','home','points','history','settings','plan','debts'];
  }else{
-  ['stock','sale','home','points','history','settings','plan','debts'].forEach(tb=>{
-   if(!merged.roles.driver.tabs.includes(tb)) merged.roles.driver.tabs.push(tb);
-  });
+  if(!Array.isArray(merged.roles.driver.tabs)){
+   merged.roles.driver.tabs=[...DEFAULT_ROLES.driver.tabs];
+  }else{
+   ['stock','sale','home','points','history','settings','plan','debts','qr'].forEach(tb=>{
+    if(!merged.roles.driver.tabs.includes(tb)) merged.roles.driver.tabs.push(tb);
+   });
+  }
+  if(!Array.isArray(merged.roles.driver.actions)) merged.roles.driver.actions=['qr_scan_driver'];
+  else if(!merged.roles.driver.actions.includes('qr_scan_driver')) merged.roles.driver.actions.push('qr_scan_driver');
+ }
+ if(!merged.users.some(u=>u.role==='brewer')&&!merged.users.some(u=>u.username.toLowerCase()==='brewer')){
+  merged.users.push({username:'brewer',pass:'1111',role:'brewer'});
  }
  merged.users=merged.users.map(u=>({
   username:String(u.username||'').trim(),
   pass:String(u.pass||''),
-  role:merged.roles[u.role]?u.role:(u.role==='owner'?'owner':'driver')
+  role:merged.roles[u.role]?u.role:(u.role==='owner'?'owner':(u.role==='brewer'?'brewer':'driver'))
  })).filter(u=>u.username);
  merged.points=merged.points.map((p,idx)=>({zone:'',phone:'',addr:'',contactName:'',mapUrl:'',comment:'',rating:0,status:'active',createdAt:Number(p.createdAt||p.id||idx+1),...p,comment:p.comment||'',rating:Math.max(0,Math.min(5,Number(p.rating)||0)),status:p.status==='prospect'?'prospect':'active'}));
  merged.products=merged.products.map(p=>({qty:0,price:0,abv:'',og:'',...p}));
  merged.kegs20=Math.max(0,Number(merged.kegs20||0));
  merged.kegs30=Math.max(0,Number(merged.kegs30||0));
  merged.kegs50=Math.max(0,Number(merged.kegs50||0));
+
+ let maxSeq=Math.max(0,Number(merged.qrSeq||0));
+ const seenUuids=new Set();
+ merged.kegUnits=merged.kegUnits.map(k=>{
+  const id=String(k.id||genUuid());
+  if(seenUuids.has(id)) return null;
+  seenUuids.add(id);
+  const seq=Number(k.seq||parseKegSeqFromCode(k.code))||(++maxSeq);
+  if(seq>maxSeq) maxSeq=seq;
+  const vol=[20,30,50].includes(Number(k.volume))?Number(k.volume):30;
+  const st=QR_STATE_META[k.state]?k.state:'new';
+  return {
+   id,
+   code:k.code||formatKegCode(seq),
+   seq,
+   volume:vol,
+   state:st,
+   holderType:k.holderType||(st==='full_driver'||st==='empty_driver'?'driver':(st==='full_shop'?'shop':'brewery')),
+   holderName:k.holderName||(st==='full_shop'?(k.pointName||'Магазин'):(st==='full_driver'||st==='empty_driver'?(k.driverName||'Водитель'):'Пивоварня')),
+   pointId:k.pointId??null,
+   pointName:k.pointName||'',
+   driverName:k.driverName||'',
+   productId:k.productId??null,
+   productName:k.productName||'',
+   lastScanId:k.lastScanId||null,
+   lastScanAt:Number(k.lastScanAt||0),
+   updatedAt:Number(k.updatedAt||k.createdAt||0),
+   createdAt:Number(k.createdAt||0),
+   createdBy:k.createdBy||'system',
+   conflictFlag:!!k.conflictFlag,
+   conflictNote:k.conflictNote||''
+  };
+ }).filter(Boolean);
+ merged.qrSeq=maxSeq;
+
+ const seenScans=new Set();
+ merged.qrScans=merged.qrScans.filter(s=>{
+  if(!s||!s.id||seenScans.has(s.id)) return false;
+  seenScans.add(s.id);
+  return true;
+ }).sort((a,b)=>Number(b.ts||0)-Number(a.ts||0));
+ merged.qrConflicts=merged.qrConflicts.filter(c=>c&&c.id).slice(0,100);
  merged.updatedAt=Number(merged.updatedAt||0);
  return merged;
 }
@@ -1541,17 +2005,14 @@ function hasAction(actionId,user=currentUser){
 
 function applySettingsVisibilityForUser(){
  if(!currentUser) return;
- const isDriver=currentUser.role==='driver';
+ const canManageUsers=hasAction('manage_users_roles');
+ const canManageSystem=hasAction('manage_system');
  $('driveCard').classList.remove('hidden');
  $('bioCard').classList.remove('hidden');
- if(isDriver){
-  $('usersCard').classList.add('hidden');
-  $('rolesCard').classList.add('hidden');
-  $('backupCard').classList.add('hidden');
- }else{
-  $('backupCard').classList.remove('hidden');
-  renderUsersAndRolesSettings();
- }
+ $('usersCard').classList.toggle('hidden',!canManageUsers);
+ $('rolesCard').classList.toggle('hidden',!canManageUsers);
+ $('backupCard').classList.toggle('hidden',!canManageSystem);
+ if(canManageUsers) renderUsersAndRolesSettings();
 }
 
 function hasValidDriveToken(){
@@ -1565,24 +2026,32 @@ function setSyncPill(text,cls=''){
  el.className='sync-pill'+(cls?' '+cls:'');
  const dot=$('hdrMenuDot');
  if(dot){
-  dot.classList.toggle('warn',cls==='err'||cls==='busy');
+  dot.classList.toggle('warn',cls==='err'||cls==='busy'||cls==='offline');
  }
 }
 
 function refreshDriveStatusUi(){
  const infoEl=$('driveAccountInfo');
+ const qLen=loadOfflineQrQueue().length;
+ if(!navigator.onLine){
+  setSyncPill(qLen?`Офлайн (${qLen})`:'Офлайн','offline');
+  if(infoEl){
+   infoEl.innerHTML=`Статус: <b style="color:var(--red)">Нет интернета</b>${qLen?` · В очереди QR-операций: <b>${qLen}</b> (синхронизируются автоматически при появлении сети).`:' · Операции сохраняются локально.'}`;
+  }
+  return;
+ }
  if(hasValidDriveToken()){
-  setSyncPill('Облако OK','');
+  setSyncPill(qLen?`Облако (оч.: ${qLen})`:'Облако OK',qLen?'busy':'');
   if(infoEl){
    infoEl.innerHTML=`Статус: <b style="color:var(--green-bright)">Подключено${driveUserEmail?' ('+esc(driveUserEmail)+')':''}</b> · Автосинхронизация активна.`;
   }
  }else if(driveWasConnected||getClientId()){
-  setSyncPill('Облако: войти','busy');
+  setSyncPill(qLen?`Офлайн (${qLen})`:'Облако: войти','busy');
   if(infoEl){
    infoEl.innerHTML=`Статус: <b style="color:var(--amber)">Сеанс Google истёк${driveUserEmail?' ('+esc(driveUserEmail)+')':''}</b> — нажмите на значок облака или «Подключить Google Drive» для входа.`;
   }
  }else{
-  setSyncPill('Локально','');
+  setSyncPill(qLen?`Локально (${qLen})`:'Локально','');
   if(infoEl){
    infoEl.textContent='Статус: Google Drive не подключён (работает локально на устройстве).';
   }
@@ -1597,7 +2066,7 @@ function save(skipDrivePush=false){
  db.updatedAt=Date.now();
  persistLocalOnly();
  render();
- if(!skipDrivePush&&hasValidDriveToken()){
+ if(!skipDrivePush&&navigator.onLine&&hasValidDriveToken()){
   scheduleDrivePush();
  }
 }
@@ -1623,6 +2092,11 @@ function toggleHeaderMenu(ev){
 }
 
 $('hdrMenuBtn').onclick=toggleHeaderMenu;
+
+$('menuOpenQrBtn').onclick=()=>{
+ closeHeaderMenu();
+ openQrFromHome('scanner');
+};
 
 $('menuOpenSettingsBtn').onclick=()=>{
  closeHeaderMenu();
@@ -1950,7 +2424,137 @@ async function findDriveFile(){
  return (data.files&&data.files.length)?data.files[0]:null;
 }
 
+function loadOfflineQrQueue(){
+ try{
+  const arr=JSON.parse(localStorage.getItem(OFFLINE_QR_QUEUE_KEY)||'[]');
+  return Array.isArray(arr)?arr:[];
+ }catch(e){return [];}
+}
+function saveOfflineQrQueue(list){
+ localStorage.setItem(OFFLINE_QR_QUEUE_KEY,JSON.stringify(Array.isArray(list)?list:[]));
+ refreshDriveStatusUi();
+}
+function enqueueOfflineQrScan(ev){
+ const q=loadOfflineQrQueue();
+ if(!q.some(x=>x.id===ev.id)){
+  q.push(ev);
+  saveOfflineQrQueue(q);
+ }
+}
+
+function mergeDbWithOfflineQr(remoteNorm,localDb){
+ const useRemoteCore=(remoteNorm.updatedAt||0)>=(localDb.updatedAt||0)||!localDb.updatedAt;
+ const base=normalizeDb(useRemoteCore?remoteNorm:localDb);
+
+ const queue=loadOfflineQrQueue().slice().sort((a,b)=>Number(a.ts||0)-Number(b.ts||0));
+ const remoteScanIds=new Set((remoteNorm.qrScans||[]).map(s=>s.id));
+ const pendingKegIds=new Set(queue.filter(ev=>!remoteScanIds.has(ev.id)).map(ev=>ev.kegId));
+
+ const kegMap=new Map();
+ const remoteKegIds=new Set();
+ (remoteNorm.kegUnits||[]).forEach(k=>{
+  if(!k||!k.id) return;
+  remoteKegIds.add(k.id);
+  kegMap.set(k.id,{...k});
+ });
+ (localDb.kegUnits||[]).forEach(k=>{
+  if(!k||!k.id) return;
+  // If this keg exists remotely AND has queued un-synced offline scans, keep remote state as base so queue replays and checks conflicts accurately
+  if(remoteKegIds.has(k.id)&&pendingKegIds.has(k.id)) return;
+  const ex=kegMap.get(k.id);
+  if(!ex||(Number(k.lastScanAt||0)>Number(ex.lastScanAt||0))||(Number(k.lastScanAt||0)===Number(ex.lastScanAt||0)&&Number(k.updatedAt||0)>Number(ex.updatedAt||0))){
+   kegMap.set(k.id,{...k});
+  }
+ });
+
+ const scanMap=new Map();
+ (remoteNorm.qrScans||[]).forEach(s=>{if(s&&s.id) scanMap.set(s.id,{...s});});
+ (localDb.qrScans||[]).forEach(s=>{
+  if(!s||!s.id) return;
+  const ex=scanMap.get(s.id);
+  if(!ex) scanMap.set(s.id,{...s});
+  else scanMap.set(s.id,{...ex,...s,synced:!!(ex.synced||s.synced),conflict:!!(ex.conflict||s.conflict)});
+ });
+
+ const conflictMap=new Map();
+ (remoteNorm.qrConflicts||[]).forEach(c=>{if(c&&c.id) conflictMap.set(c.id,{...c});});
+ (localDb.qrConflicts||[]).forEach(c=>{if(c&&c.id&&!conflictMap.has(c.id)) conflictMap.set(c.id,{...c});});
+
+ let newConflicts=0;
+ let appliedQueued=0;
+
+ queue.forEach(ev=>{
+  if(remoteScanIds.has(ev.id)){
+   const existingScan=scanMap.get(ev.id);
+   if(existingScan) existingScan.synced=true;
+   return;
+  }
+  const keg=kegMap.get(ev.kegId);
+  const scanRec=scanMap.get(ev.id);
+  if(!keg) return;
+  if(keg.lastScanId===ev.id){
+   if(scanRec) scanRec.synced=true;
+   appliedQueued++;
+   return;
+  }
+  if(keg.state===ev.expectedPrevState){
+   keg.state=ev.newState;
+   keg.holderType=ev.newState==='full_shop'?'shop':(ev.newState==='full_driver'||ev.newState==='empty_driver'?'driver':'brewery');
+   keg.holderName=ev.newState==='full_shop'?(ev.pointName||'Магазин'):(ev.newState==='full_driver'||ev.newState==='empty_driver'?ev.user:'Пивоварня');
+   keg.pointId=ev.newState==='full_shop'?(ev.pointId??null):null;
+   keg.pointName=ev.newState==='full_shop'?(ev.pointName||''):'';
+   keg.driverName=(ev.newState==='full_driver'||ev.newState==='empty_driver')?ev.user:'';
+   if(ev.newState==='full_brewery'&&ev.productName){
+    keg.productId=ev.productId??null;
+    keg.productName=ev.productName||'';
+   }else if(ev.newState==='empty_brewery'||ev.newState==='empty_driver'){
+    keg.productId=null;
+    keg.productName='';
+   }
+   keg.lastScanId=ev.id;
+   keg.lastScanAt=ev.ts;
+   keg.updatedAt=ev.ts;
+   if(scanRec) scanRec.synced=true;
+   appliedQueued++;
+  }else{
+   const curLbl=QR_STATE_META[keg.state]?.label||keg.state;
+   const expLbl=QR_STATE_META[ev.expectedPrevState]?.label||ev.expectedPrevState;
+   const reason=`Конфликт офлайн-синхронизации по ${ev.kegCode}: устройство ожидало статус «${expLbl}», но в облаке уже «${curLbl}». Операция отмечена в журнале без повторного списания.`;
+   keg.conflictFlag=true;
+   keg.conflictNote=reason;
+   if(scanRec){
+    scanRec.conflict=true;
+    scanRec.conflictReason=reason;
+    scanRec.synced=true;
+   }
+   const cid=genUuid();
+   conflictMap.set(cid,{
+    id:cid,
+    ts:Date.now(),
+    date:new Date().toLocaleString('ru-RU'),
+    kegId:ev.kegId,
+    kegCode:ev.kegCode,
+    user:ev.user,
+    reason
+   });
+   newConflicts++;
+  }
+ });
+
+ base.kegUnits=Array.from(kegMap.values()).sort((a,b)=>a.seq-b.seq);
+ base.qrSeq=Math.max(Number(remoteNorm.qrSeq||0),Number(localDb.qrSeq||0),...base.kegUnits.map(k=>Number(k.seq||0)),0);
+ base.qrScans=Array.from(scanMap.values()).sort((a,b)=>Number(b.ts||0)-Number(a.ts||0));
+ base.qrConflicts=Array.from(conflictMap.values()).sort((a,b)=>Number(b.ts||0)-Number(a.ts||0)).slice(0,100);
+ base.updatedAt=Math.max(Number(remoteNorm.updatedAt||0),Number(localDb.updatedAt||0),Date.now());
+ return {mergedDb:normalizeDb(base),needPushBack:!useRemoteCore||appliedQueued>0||newConflicts>0||(localDb.kegUnits||[]).length>(remoteNorm.kegUnits||[]).length||(localDb.qrScans||[]).length>(remoteNorm.qrScans||[]).length,newConflicts};
+}
+
 async function pullFromGoogleDrive(silent=false){
+ if(!navigator.onLine){
+  refreshDriveStatusUi();
+  if(!silent) alert('Нет подключения к интернету. Офлайн-операции сохранены локально.');
+  return;
+ }
  if(!hasValidDriveToken()){
   if(!silent) connectGoogleDrive();
   return;
@@ -1977,23 +2581,29 @@ async function pullFromGoogleDrive(silent=false){
   const remoteData=await r.json();
   if(remoteData&&typeof remoteData==='object'){
    const normalizedRemote=normalizeDb(remoteData);
-   if((normalizedRemote.updatedAt||0)>=(db.updatedAt||0)||!db.updatedAt){
-    db=normalizedRemote;
-    persistLocalOnly();
-    if(currentUser){
-     const refreshed=db.users.find(u=>u.username===currentUser.username);
-     if(refreshed) currentUser=refreshed;
-     else{ logout(); return; }
-    }
-    applySettingsVisibilityForUser();
-    render();
-    updateBioUi();
-    refreshDriveStatusUi();
-    if(!silent) alert('Общая база успешно загружена из Google Drive!');
-   }else{
+   const {mergedDb,needPushBack,newConflicts}=mergeDbWithOfflineQr(normalizedRemote,db);
+   db=mergedDb;
+   persistLocalOnly();
+   if(currentUser){
+    const refreshed=db.users.find(u=>u.username===currentUser.username);
+    if(refreshed) currentUser=refreshed;
+    else{ logout(); return; }
+   }
+   applySettingsVisibilityForUser();
+   render();
+   updateBioUi();
+   refreshDriveStatusUi();
+   if(needPushBack){
     isSyncing=false;
     await pushToGoogleDrive(true);
-    if(!silent) alert('Локальная база новее — отправили актуальные данные в Google Drive.');
+    if(!silent){
+     alert(newConflicts
+      ?`Синхронизация выполнена, но обнаружено конфликтов: ${newConflicts}. Проверьте раздел «QR-учёт кег → Журнал QR».`
+      :'Локальные и офлайн-операции объединены и отправлены в Google Drive!');
+    }
+   }else{
+    saveOfflineQrQueue([]);
+    if(!silent) alert('Общая база успешно загружена из Google Drive!');
    }
   }
  }catch(e){
@@ -2006,6 +2616,11 @@ async function pullFromGoogleDrive(silent=false){
 }
 
 async function pushToGoogleDrive(silent=false){
+ if(!navigator.onLine){
+  refreshDriveStatusUi();
+  if(!silent) alert('Нет интернета. Данные сохранены локально и отправятся при появлении связи.');
+  return;
+ }
  if(!hasValidDriveToken()){
   if(!silent) connectGoogleDrive(()=>pushToGoogleDrive(false));
   return;
@@ -2052,6 +2667,14 @@ async function pushToGoogleDrive(silent=false){
    driveFileId=resJson.id;
    saveDriveMeta({fileId:driveFileId});
   }
+  const q=loadOfflineQrQueue();
+  if(q.length){
+   const qIds=new Set(q.map(x=>x.id));
+   db.qrScans.forEach(s=>{if(qIds.has(s.id)) s.synced=true;});
+   saveOfflineQrQueue([]);
+   persistLocalOnly();
+   if(typeof renderQrModule==='function') renderQrModule();
+  }
   refreshDriveStatusUi();
   if(!silent) alert('База успешно отправлена в Google Drive!');
  }catch(e){
@@ -2084,13 +2707,15 @@ function applyAuth(user){
 
  $('hdrUserName').textContent=user.username;
  $('hdrUserRole').textContent=roleObj.title;
- $('hdrUserRole').className='role-tag'+(user.role==='driver'?' driver':'');
+ $('hdrUserRole').className='role-tag'+(user.role==='driver'?' driver':(user.role==='brewer'?' brewer':''));
  $('footerUserInfo').textContent=`${user.username} (${roleObj.title})`;
 
  document.querySelectorAll('#tabs .tab').forEach(btn=>{
   const pageId=btn.dataset.page;
   btn.classList.toggle('hidden',!hasTabAccess(pageId,user));
  });
+ const homeQrCard=$('homeQrCard');
+ if(homeQrCard) homeQrCard.classList.toggle('hidden',!hasTabAccess('qr',user));
 
  $('googleClientIdInput').value=getClientId();
  applySettingsVisibilityForUser();
@@ -2110,6 +2735,7 @@ function applyAuth(user){
 }
 
 function logout(){
+ if(typeof stopQrCamera==='function') stopQrCamera();
  currentUser=null;
  localStorage.removeItem(SESSION_KEY);
  closeHeaderMenu();
@@ -2133,6 +2759,8 @@ $('syncStatusPill').onclick=()=>{
 
 /* ==================== НАВИГАЦИЯ И ВОЗВРАТ НА ГЛАВНУЮ (ВКЛ. КНОПКУ НАЗАД ANDROID) ==================== */
 function getCurrentActivePage(){
+ const visSec=Array.from(document.querySelectorAll('main section')).find(s=>!s.classList.contains('hidden'));
+ if(visSec&&visSec.id) return visSec.id;
  const activeBtn=document.querySelector('#tabs .tab.active');
  return activeBtn?activeBtn.dataset.page:'home';
 }
@@ -2151,6 +2779,13 @@ function openDebtsFromHome(){
  go('debts',1,false);
 }
 window.openDebtsFromHome=openDebtsFromHome;
+
+function openQrFromHome(viewName='scanner'){
+ navStack=['home','qr'];
+ go('qr',1,false);
+ if(typeof switchQrSubView==='function') switchQrSubView(viewName);
+}
+window.openQrFromHome=openQrFromHome;
 
 function goBackToHome(){
  const cur=getCurrentActivePage();
@@ -2204,6 +2839,7 @@ function go(page,swipeDir=0,_fromPop=false){
   else return;
  }
  const prevPage=getCurrentActivePage();
+ if(prevPage==='qr'&&page!=='qr'&&typeof stopQrCamera==='function') stopQrCamera();
  const visiblePages=Array.from(document.querySelectorAll('#tabs .tab:not(.hidden)')).map(b=>b.dataset.page);
  const prevIdx=visiblePages.indexOf(prevPage);
  const nextIdx=visiblePages.indexOf(page);
@@ -2244,6 +2880,9 @@ function go(page,swipeDir=0,_fromPop=false){
   renderUsersAndRolesSettings();
   refreshDriveStatusUi();
  }
+ if(page==='qr'&&typeof renderQrModule==='function'){
+  renderQrModule();
+ }
 }
 
 (()=>{
@@ -2265,7 +2904,7 @@ function go(page,swipeDir=0,_fromPop=false){
   }
 
   const curPage=getCurrentActivePage();
-  if(curPage==='plan'||curPage==='debts'||curPage==='settings'){
+  if(curPage==='plan'||curPage==='debts'||curPage==='settings'||curPage==='qr'){
    navStack=['home'];
    go('home',-1,true);
    try{
@@ -4648,7 +5287,7 @@ $('closeEditModal').onclick=()=>closeModalById('editModal',true);
 let editingRoleId='driver';
 
 function renderUsersAndRolesSettings(){
- if(!currentUser||currentUser.role==='driver') return;
+ if(!currentUser||!hasAction('manage_users_roles')) return;
 
  const pwdSel=$('pwdTargetUser');
  pwdSel.innerHTML=db.users.map(u=>{
@@ -4698,7 +5337,7 @@ function loadRoleIntoEditor(roleId){
   return `<label class="perm-check"><input type="checkbox" class="role-act-cb" value="${a.id}" ${checked}> ${a.label}</label>`;
  }).join('');
 
- const isBuiltIn=editingRoleId==='owner'||editingRoleId==='driver';
+ const isBuiltIn=editingRoleId==='owner'||editingRoleId==='driver'||editingRoleId==='brewer';
  $('deleteRoleBtn').classList.toggle('hidden',isBuiltIn);
 }
 
@@ -5132,6 +5771,7 @@ function render(){
  renderPlans();
  renderStats();
  renderHistory();
+ if(typeof renderQrModule==='function') renderQrModule();
  initCardCollapseButtons();
 }
 
@@ -5324,13 +5964,1097 @@ $('importJsonFile').onchange=e=>{
 
 $('resetAllBtn').onclick=()=>{
  if(!hasAction('manage_system')) return alert('У вашей роли нет прав на очистку и сброс базы.');
- if(!confirm('Очистить все операции, заявки и сбросить остатки/долги? Пользователи и роли сохранятся.')) return;
+ if(!confirm('Очистить операции продаж/заявки и сбросить остатки/долги? Пользователи, роли, реестр QR-кег и неудаляемая история QR-сканирований сохранятся.')) return;
  const fresh=defaultData();
  fresh.users=db.users;
  fresh.roles=db.roles;
+ fresh.qrSeq=db.qrSeq;
+ fresh.kegUnits=db.kegUnits;
+ fresh.qrScans=db.qrScans;
+ fresh.qrConflicts=db.qrConflicts;
  db=fresh;
  save();
 };
+
+/* ==================== МОДУЛЬ QR-МАРКИРОВКИ И СКАНЕРА КЕГ ==================== */
+let qrActiveView='scanner';
+let qrOwnerScanMode='brewer';
+let qrSelectedIds=new Set();
+let qrSinglePrintId=null;
+let qrSessionScans=[];
+
+let qrStream=null;
+let qrScanTimer=null;
+let qrCamRunning=false;
+let qrFacingMode='environment';
+let qrTorchOn=false;
+let qrBarcodeDetector=null;
+let qrLastDecoded={uuid:'',ts:0};
+let qrCooldownTimer=null;
+let qrAudioCtx=null;
+const qrDataUrlCache=new Map();
+
+function playQrTone(ok=true){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx) return;
+  if(!qrAudioCtx) qrAudioCtx=new Ctx();
+  if(qrAudioCtx.state==='suspended') qrAudioCtx.resume();
+  const now=qrAudioCtx.currentTime;
+  const osc=qrAudioCtx.createOscillator();
+  const gain=qrAudioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(qrAudioCtx.destination);
+  if(ok){
+   osc.type='sine';
+   osc.frequency.setValueAtTime(880,now);
+   osc.frequency.setValueAtTime(1180,now+0.07);
+   gain.gain.setValueAtTime(0.09,now);
+   gain.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+   osc.start(now);
+   osc.stop(now+0.19);
+  }else{
+   osc.type='sawtooth';
+   osc.frequency.setValueAtTime(240,now);
+   osc.frequency.setValueAtTime(175,now+0.12);
+   gain.gain.setValueAtTime(0.09,now);
+   gain.gain.exponentialRampToValueAtTime(0.001,now+0.26);
+   osc.start(now);
+   osc.stop(now+0.27);
+  }
+ }catch(e){}
+}
+
+function getQrDataUrl(uuid,cellSize=6){
+ const key=`${uuid}_${cellSize}`;
+ if(qrDataUrlCache.has(key)) return qrDataUrlCache.get(key);
+ if(typeof window.qrcode==='function'){
+  try{
+   const qr=window.qrcode(0,'M');
+   qr.addData(String(uuid));
+   qr.make();
+   const count=qr.getModuleCount();
+   const quiet=4;
+   const total=(count+quiet*2)*cellSize;
+   const canvas=document.createElement('canvas');
+   canvas.width=total;
+   canvas.height=total;
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,total,total);
+   ctx.fillStyle='#000000';
+   for(let r=0;r<count;r++){
+    for(let c=0;c<count;c++){
+     if(qr.isDark(r,c)){
+      ctx.fillRect((c+quiet)*cellSize,(r+quiet)*cellSize,cellSize,cellSize);
+     }
+    }
+   }
+   const url=canvas.toDataURL('image/png');
+   qrDataUrlCache.set(key,url);
+   return url;
+  }catch(e){}
+ }
+ return '';
+}
+
+function drawQrMatrixOnCtx(ctx,uuid,x,y,size){
+ if(typeof window.qrcode!=='function') return;
+ const qr=window.qrcode(0,'M');
+ qr.addData(String(uuid));
+ qr.make();
+ const count=qr.getModuleCount();
+ const quiet=3;
+ const mods=count+quiet*2;
+ const cell=size/mods;
+ ctx.fillStyle='#ffffff';
+ ctx.fillRect(x,y,size,size);
+ ctx.fillStyle='#000000';
+ for(let r=0;r<count;r++){
+  for(let c=0;c<count;c++){
+   if(qr.isDark(r,c)){
+    ctx.fillRect(
+     x+(c+quiet)*cell,
+     y+(r+quiet)*cell,
+     Math.ceil(cell),
+     Math.ceil(cell)
+    );
+   }
+  }
+ }
+}
+
+function createQrLabelsPdfBlob(kegs,layout='a4'){
+ const isThermal=layout==='thermal';
+ const pages=[];
+
+ if(isThermal){
+  // 58 x 40 mm @ 300 DPI approx: 685 x 472 px
+  const pw=685,ph=472;
+  kegs.forEach(k=>{
+   const c=document.createElement('canvas');
+   c.width=pw;c.height=ph;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,pw,ph);
+   ctx.strokeStyle='#d1d5db';
+   ctx.lineWidth=3;
+   ctx.strokeRect(10,10,pw-20,ph-20);
+
+   const qrSize=340;
+   drawQrMatrixOnCtx(ctx,k.id,32,(ph-qrSize)/2,qrSize);
+
+   ctx.fillStyle='#000000';
+   ctx.textAlign='left';
+   ctx.textBaseline='middle';
+   ctx.font='bold 58px "Courier New", monospace';
+   ctx.fillText(k.code,396,ph*0.40);
+
+   ctx.font='bold 42px Arial, "DejaVu Sans", sans-serif';
+   ctx.fillStyle='#111827';
+   ctx.fillText(`${k.volume} л`,396,ph*0.64);
+   pages.push({canvas:c,wPt:164.41,hPt:113.39});
+  });
+ }else{
+  // A4: 595.28 x 841.89 pt, 3x7 = 21 labels/page
+  const pw=1240,ph=1754;
+  const cols=3,rows=7,perPage=cols*rows;
+  const marginX=42,marginY=48,gapX=18,gapY=16;
+  const cellW=(pw-marginX*2-gapX*(cols-1))/cols;
+  const cellH=(ph-marginY*2-gapY*(rows-1))/rows;
+
+  for(let start=0;start<kegs.length;start+=perPage){
+   const slice=kegs.slice(start,start+perPage);
+   const c=document.createElement('canvas');
+   c.width=pw;c.height=ph;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,pw,ph);
+
+   slice.forEach((k,idx)=>{
+    const col=idx%cols;
+    const row=Math.floor(idx/cols);
+    const x=marginX+col*(cellW+gapX);
+    const y=marginY+row*(cellH+gapY);
+
+    ctx.strokeStyle='#9ca3af';
+    ctx.lineWidth=1.5;
+    ctx.setLineDash([6,4]);
+    ctx.strokeRect(x,y,cellW,cellH);
+    ctx.setLineDash([]);
+
+    const qrSize=Math.min(cellW-48,cellH-66);
+    drawQrMatrixOnCtx(ctx,k.id,x+(cellW-qrSize)/2,y+10,qrSize);
+
+    ctx.fillStyle='#000000';
+    ctx.textAlign='center';
+    ctx.textBaseline='top';
+    ctx.font='bold 24px "Courier New", monospace';
+    ctx.fillText(k.code,x+cellW/2,y+qrSize+15);
+
+    ctx.font='bold 18px Arial, "DejaVu Sans", sans-serif';
+    ctx.fillStyle='#1f2937';
+    ctx.fillText(`Объём: ${k.volume} л`,x+cellW/2,y+qrSize+43);
+   });
+   pages.push({canvas:c,wPt:595.28,hPt:841.89});
+  }
+ }
+
+ const enc=new TextEncoder();
+ const parts=[];
+ const offsets=[];
+ let pos=0;
+ const pushStr=s=>{const b=enc.encode(s);parts.push(b);pos+=b.length;};
+ const pushBytes=b=>{parts.push(b);pos+=b.length;};
+
+ pushStr('%PDF-1.4\n');
+ const pageObjIds=[];
+ let nextObjId=3;
+ const pageRecords=pages.map(pg=>{
+  const pageId=nextObjId++;
+  const imgId=nextObjId++;
+  const contentId=nextObjId++;
+  pageObjIds.push(pageId);
+  const jpegDataUrl=pg.canvas.toDataURL('image/jpeg',0.93);
+  const binStr=atob(jpegDataUrl.split(',')[1]);
+  const imgBytes=new Uint8Array(binStr.length);
+  for(let i=0;i<binStr.length;i++) imgBytes[i]=binStr.charCodeAt(i);
+  return {...pg,pageId,imgId,contentId,imgBytes};
+ });
+
+ offsets[1]=pos;
+ pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+ offsets[2]=pos;
+ pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id=>`${id} 0 R`).join(' ')}] /Count ${pageObjIds.length} >>\nendobj\n`);
+
+ pageRecords.forEach(pg=>{
+  const wPt=pg.wPt.toFixed(2);
+  const hPt=pg.hPt.toFixed(2);
+  offsets[pg.pageId]=pos;
+  pushStr(`${pg.pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 ${pg.imgId} 0 R >> >> /Contents ${pg.contentId} 0 R >>\nendobj\n`);
+
+  offsets[pg.imgId]=pos;
+  pushStr(`${pg.imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.canvas.width} /Height ${pg.canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.imgBytes.length} >>\nstream\n`);
+  pushBytes(pg.imgBytes);
+  pushStr('\nendstream\nendobj\n');
+
+  const streamContent=`q\n${wPt} 0 0 ${hPt} 0 0 cm\n/Im0 Do\nQ\n`;
+  offsets[pg.contentId]=pos;
+  pushStr(`${pg.contentId} 0 obj\n<< /Length ${enc.encode(streamContent).length} >>\nstream\n${streamContent}endstream\nendobj\n`);
+ });
+
+ const totalObjs=nextObjId;
+ const xrefPos=pos;
+ pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+ for(let i=1;i<totalObjs;i++){
+  pushStr(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ }
+ pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+
+function getEffectiveScanMode(){
+ const canBrewer=hasAction('qr_scan_brewer');
+ const canDriver=hasAction('qr_scan_driver');
+ if(canBrewer&&canDriver) return qrOwnerScanMode;
+ if(canBrewer) return 'brewer';
+ if(canDriver) return 'driver';
+ return null;
+}
+
+function switchQrSubView(view){
+ qrActiveView=view||'scanner';
+ if(qrActiveView!=='scanner') stopQrCamera();
+ document.querySelectorAll('#qrSubtabs .qr-subtab').forEach(b=>{
+  b.classList.toggle('active',b.dataset.qrview===qrActiveView);
+ });
+ $('qrViewScanner').classList.toggle('hidden',qrActiveView!=='scanner');
+ $('qrViewRegistry').classList.toggle('hidden',qrActiveView!=='registry');
+ $('qrViewLabels').classList.toggle('hidden',qrActiveView!=='labels');
+ $('qrViewHistory').classList.toggle('hidden',qrActiveView!=='history');
+ renderQrModule();
+}
+window.switchQrSubView=switchQrSubView;
+
+$('qrSubtabs').onclick=e=>{
+ const btn=e.target.closest('.qr-subtab');
+ if(btn) switchQrSubView(btn.dataset.qrview);
+};
+
+$('qrOwnerModeBtns').onclick=e=>{
+ const btn=e.target.closest('.qr-role-btn');
+ if(!btn) return;
+ qrOwnerScanMode=btn.dataset.qrmode==='driver'?'driver':'brewer';
+ renderQrScannerControls();
+};
+
+function renderQrScannerControls(){
+ const canBrewer=hasAction('qr_scan_brewer');
+ const canDriver=hasAction('qr_scan_driver');
+ const mode=getEffectiveScanMode();
+ $('qrRoleSwitchBox').classList.toggle('hidden',!(canBrewer&&canDriver));
+ document.querySelectorAll('#qrOwnerModeBtns .qr-role-btn').forEach(b=>{
+  b.classList.toggle('active',b.dataset.qrmode===qrOwnerScanMode);
+ });
+
+ const badge=$('qrScannerRoleBadge');
+ if(!mode){
+  badge.textContent='Нет прав сканирования';
+  badge.className='pill debt';
+ }else if(mode==='brewer'){
+  badge.textContent='Пивовар · Приёмка и розлив';
+  badge.className='pill qr-full-br';
+ }else{
+  badge.textContent='Водитель · Загрузка / Доставка / Возврат';
+  badge.className='pill qr-full-dr';
+ }
+
+ $('qrScannerShopBox').classList.toggle('hidden',mode!=='driver');
+ $('qrScannerProductBox').classList.toggle('hidden',mode!=='brewer');
+
+ const shopSel=$('qrScanPointSelect');
+ const prevShop=shopSel.value;
+ const activePoints=db.points.filter(p=>p.status!=='prospect');
+ shopSel.innerHTML=(activePoints.length?activePoints:db.points)
+  .map(p=>`<option value="${p.id}">${esc(p.name)}${p.zone?' ('+esc(p.zone)+')':''}</option>`).join('');
+ if(prevShop&&Array.from(shopSel.options).some(o=>o.value===prevShop)) shopSel.value=prevShop;
+
+ const prodSel=$('qrScanProductSelect');
+ const prevProd=prodSel.value;
+ prodSel.innerHTML='<option value="">— Без привязки сорта —</option>'+
+  db.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${fmt(p.qty)} л)</option>`).join('');
+ if(prevProd&&Array.from(prodSel.options).some(o=>o.value===prevProd)) prodSel.value=prevProd;
+}
+
+function getKegsForPrintScope(){
+ const scope=$('qrPrintScope')?$('qrPrintScope').value:'selected';
+ if(qrSinglePrintId){
+  const one=db.kegUnits.find(k=>k.id===qrSinglePrintId);
+  if(one) return [one];
+ }
+ if(scope==='selected') return db.kegUnits.filter(k=>qrSelectedIds.has(k.id));
+ if(scope==='new') return db.kegUnits.filter(k=>k.state==='new');
+ if(scope==='range'){
+  const fromN=Math.max(1,Number($('qrRangeFrom')?.value||1));
+  const toN=Math.max(fromN,Number($('qrRangeTo')?.value||fromN));
+  return db.kegUnits.filter(k=>k.seq>=fromN&&k.seq<=toN);
+ }
+ return db.kegUnits.slice();
+}
+
+function renderQrLabelsView(){
+ const scope=$('qrPrintScope').value;
+ $('qrPrintRangeBox').classList.toggle('hidden',scope!=='range'||!!qrSinglePrintId);
+ const list=getKegsForPrintScope();
+ $('qrLabelsCountInfo').innerHTML=qrSinglePrintId&&list.length===1
+  ?`Повторная печать потерянной этикетки: <b>${esc(list[0].code)}</b> (исходный UUID сохранён) <button type="button" class="secondary sm-btn" style="margin-left:6px" onclick="clearSingleQrPrint()">Сбросить</button>`
+  :`К печати: <b>${list.length}</b> этикеток`;
+
+ const grid=$('qrLabelsPreviewGrid');
+ if(!list.length){
+  grid.innerHTML='<div class="empty" style="grid-column:1/-1">Выберите кеги в реестре или выберите диапазон / статус «Новая» выше.</div>';
+  return;
+ }
+ const previewSlice=list.slice(0,60);
+ grid.innerHTML=previewSlice.map(k=>`
+  <div class="qr-label-preview">
+   <img src="${getQrDataUrl(k.id,5)}" alt="QR ${esc(k.code)}">
+   <div class="qr-label-code">${esc(k.code)}</div>
+   <div class="qr-label-vol">${k.volume} л</div>
+  </div>
+ `).join('')+(list.length>60?`<div class="empty" style="grid-column:1/-1">Показаны первые 60 из ${list.length} этикеток. В PDF выгрузятся все ${list.length} шт.</div>`:'');
+}
+
+window.clearSingleQrPrint=()=>{
+ qrSinglePrintId=null;
+ renderQrLabelsView();
+};
+
+window.reprintQrKeg=(kegUuid)=>{
+ if(!hasAction('qr_print_labels')) return alert('У вашей роли нет прав на печать QR-этикеток.');
+ qrSinglePrintId=kegUuid;
+ switchQrSubView('labels');
+};
+
+window.showQrKegDetails=(kegUuid)=>{
+ const k=db.kegUnits.find(x=>x.id===kegUuid);
+ if(!k) return;
+ const stMeta=QR_STATE_META[k.state]||QR_STATE_META.new;
+ const scans=db.qrScans.filter(s=>s.kegId===k.id);
+ $('editModalTitle').textContent=`🛢️ Кега ${k.code}`;
+ $('editModalBody').innerHTML=`
+  <div class="item" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+   <div style="background:#fff;padding:6px;border-radius:12px;border:1px solid var(--line-strong)">
+    <img src="${getQrDataUrl(k.id,6)}" alt="QR ${esc(k.code)}" style="width:110px;height:110px;display:block;image-rendering:pixelated">
+   </div>
+   <div style="flex:1;min-width:170px">
+    <div style="font-size:18px;font-weight:800" class="mono">${esc(k.code)} · ${k.volume} л</div>
+    <div style="margin-top:6px"><span class="pill ${stMeta.pill}">${esc(stMeta.label)}</span></div>
+    <div class="muted" style="margin-top:6px">Владелец/место: <b>${esc(k.pointName||k.driverName||k.holderName||'Пивоварня')}</b></div>
+    ${k.productName?`<div class="muted">Сорт: <b>${esc(k.productName)}</b></div>`:''}
+    <div class="muted" style="margin-top:4px;word-break:break-all">UUID: <code>${esc(k.id)}</code></div>
+   </div>
+  </div>
+  ${hasAction('qr_print_labels')?`<button type="button" class="blue-btn" style="width:100%;margin-top:8px" onclick="closeModalById('editModal',false);reprintQrKeg('${esc(k.id)}')">🖨️ Повторная печать этикетки (без смены UUID)</button>`:''}
+  <h3 style="margin-top:14px">История перемещений этой кеги (${scans.length})</h3>
+  <div style="max-height:260px;overflow-y:auto">
+   ${scans.length?scans.map(s=>`
+    <div class="item">
+     <div class="row"><b>${esc(s.prevLabel)} → ${esc(s.newLabel)}</b><span class="muted">${esc(s.date)} ${esc(s.time)}</span></div>
+     <div class="muted">${esc(s.user)} (${esc(s.roleTitle)})${s.pointName?` · ${s.newState==='empty_driver'?'Из магазина':'Точка'}: ${esc(s.pointName)}`:''}${s.offline?' · Офлайн':''}${s.conflict?' · ⚠️ Конфликт':''}</div>
+    </div>
+   `).join(''):'<div class="empty">Сканирований по этой кеге ещё не было.</div>'}
+  </div>
+ `;
+ openModalWithHistory('editModal');
+};
+
+function renderQrModule(){
+ const qLen=loadOfflineQrQueue().length;
+ const online=navigator.onLine;
+ const netBadge=$('qrNetBadge');
+ const qBadge=$('qrQueueBadge');
+ if(netBadge){
+  netBadge.textContent=online?'Онлайн':'Офлайн';
+  netBadge.className='pill '+(online?'qr-full-br':'debt');
+ }
+ if(qBadge){
+  qBadge.classList.toggle('hidden',qLen===0);
+  qBadge.textContent=`В очереди: ${qLen}`;
+  qBadge.className='pill plan-due';
+ }
+
+ // Home summary card update
+ const totalK=db.kegUnits.length;
+ const brCount=db.kegUnits.filter(k=>k.state==='new'||k.state==='empty_brewery'||k.state==='full_brewery').length;
+ const drCount=db.kegUnits.filter(k=>k.state==='full_driver'||k.state==='empty_driver').length;
+ const shCount=db.kegUnits.filter(k=>k.state==='full_shop').length;
+ if($('homeQrSummaryPill')){
+  $('homeQrSummaryPill').textContent=`${totalK} кег · Пивоварня: ${brCount} · Водитель: ${drCount} · Магазины: ${shCount}`;
+ }
+ if($('homeQrOfflineNote')){
+  if(!online||qLen>0){
+   $('homeQrOfflineNote').classList.remove('hidden');
+   $('homeQrOfflineNote').innerHTML=!online
+    ?`⚠️ Режим без интернета: операции сохраняются локально (${qLen} в очереди) и синхронизируются при восстановлении связи.`
+    :`⏳ Ожидают облачной синхронизации: <b>${qLen}</b> QR-операций.`;
+  }else{
+   $('homeQrOfflineNote').classList.add('hidden');
+  }
+ }
+
+ const conflictBox=$('qrConflictBanner');
+ if(conflictBox){
+  if(db.qrConflicts&&db.qrConflicts.length){
+   conflictBox.classList.remove('hidden');
+   conflictBox.innerHTML=`<div class="row" style="align-items:flex-start;gap:10px"><div><b>⚠️ Зафиксированы конфликты при офлайн-синхронизации (${db.qrConflicts.length}):</b><div style="margin-top:4px">${esc(db.qrConflicts[0].reason)}</div><div class="muted" style="margin-top:4px">Записи сохранены в неудаляемом «Журнале QR» (фильтр «Только с конфликтами»).</div></div><button type="button" class="secondary sm-btn" style="white-space:nowrap" onclick="dismissQrConflictsBanner()">Скрыть</button></div>`;
+  }else{
+   conflictBox.classList.add('hidden');
+  }
+ }
+
+ if(!$('qr')||$('qr').classList.contains('hidden')) return;
+
+ renderQrScannerControls();
+
+ $('qrCreateCard').classList.toggle('hidden',!hasAction('qr_manage_registry'));
+ $('qrRegGoPrintSelectedBtn').classList.toggle('hidden',!hasAction('qr_print_labels'));
+
+ const counts={new:0,empty_brewery:0,full_brewery:0,full_driver:0,full_shop:0,empty_driver:0};
+ db.kegUnits.forEach(k=>{if(counts[k.state]!==undefined) counts[k.state]++;});
+ $('qrStatsStrip').innerHTML=`
+  <div class="sum-box"><small>Всего QR-кег</small><b>${db.kegUnits.length} шт.</b><span class="muted">Новых: ${counts.new}</span></div>
+  <div class="sum-box"><small>На пивоварне</small><b>${counts.empty_brewery+counts.full_brewery} шт.</b><span class="muted">Пул: ${counts.full_brewery} · Пуст: ${counts.empty_brewery}</span></div>
+  <div class="sum-box"><small>У водителя</small><b>${counts.full_driver+counts.empty_driver} шт.</b><span class="muted">Полн: ${counts.full_driver} · Пуст: ${counts.empty_driver}</span></div>
+  <div class="sum-box"><small>В магазинах</small><b>${counts.full_shop} шт.</b></div>
+ `;
+
+ const search=($('qrRegSearch')?.value||'').trim().toLowerCase();
+ const stFilter=$('qrRegStateFilter')?.value||'all';
+ const volFilter=$('qrRegVolFilter')?.value||'all';
+ const filteredKegs=db.kegUnits.filter(k=>{
+  if(stFilter!=='all'&&k.state!==stFilter) return false;
+  if(volFilter!=='all'&&String(k.volume)!==volFilter) return false;
+  if(search){
+   const hay=`${k.code} ${k.id} ${k.pointName} ${k.driverName} ${k.productName}`.toLowerCase();
+   if(!hay.includes(search)) return false;
+  }
+  return true;
+ }).slice().sort((a,b)=>a.seq-b.seq);
+
+ $('qrRegFoundInfo').textContent=`Найдено: ${filteredKegs.length} шт. · Выбрано для печати: ${qrSelectedIds.size} шт.`;
+ $('qrRegistryList').innerHTML=filteredKegs.length?filteredKegs.slice(0,150).map(k=>{
+  const meta=QR_STATE_META[k.state]||QR_STATE_META.new;
+  const checked=qrSelectedIds.has(k.id)?'checked':'';
+  const locText=k.state==='full_shop'
+   ?`Магазин: ${k.pointName||'—'}`
+   :(k.state==='full_driver'||k.state==='empty_driver'
+     ?`Водитель: ${k.driverName||'—'}`
+     :'Пивоварня');
+  return `
+   <div class="qr-keg-card">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+     <input type="checkbox" class="qr-keg-check" data-kegid="${esc(k.id)}" ${checked} aria-label="Выбрать ${esc(k.code)}">
+     <div class="qr-keg-thumb"><img src="${getQrDataUrl(k.id,3)}" alt="${esc(k.code)}"></div>
+     <div style="min-width:0">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+       <b class="mono" style="font-size:15px">${esc(k.code)}</b>
+       <span class="pill qr-new">${k.volume} л</span>
+       <span class="pill ${meta.pill}">${esc(meta.label)}</span>
+       ${k.conflictFlag?'<span class="pill debt">⚠️ Конфликт</span>':''}
+      </div>
+      <div class="muted" style="margin-top:3px">${esc(locText)}${k.productName?` · 🍺 ${esc(k.productName)}`:''}</div>
+     </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+     <button type="button" class="secondary sm-btn" onclick="showQrKegDetails('${esc(k.id)}')">Подробнее</button>
+     ${hasAction('qr_print_labels')?`<button type="button" class="blue-btn sm-btn" onclick="reprintQrKeg('${esc(k.id)}')">🖨️ QR</button>`:''}
+    </div>
+   </div>
+  `;
+ }).join('')+(filteredKegs.length>150?`<div class="empty">Показаны первые 150 кег из ${filteredKegs.length}. Используйте фильтр или поиск.</div>`:''):'<div class="empty">Кеги не найдены. Создайте первую партию кег выше.</div>';
+
+ renderQrLabelsView();
+
+ const hSearch=($('qrHistSearch')?.value||'').trim().toLowerCase();
+ const hFilter=$('qrHistStateFilter')?.value||'all';
+ const hList=db.qrScans.filter(s=>{
+  if(hFilter==='conflicts'&&!s.conflict) return false;
+  else if(hFilter!=='all'&&hFilter!=='conflicts'&&s.newState!==hFilter) return false;
+  if(hSearch){
+   const hay=`${s.kegCode} ${s.user} ${s.pointName} ${s.prevLabel} ${s.newLabel}`.toLowerCase();
+   if(!hay.includes(hSearch)) return false;
+  }
+  return true;
+ });
+
+ $('qrHistoryList').innerHTML=hList.length?hList.slice(0,200).map(s=>`
+  <div class="op-card-box" style="${s.conflict?'border-color:rgba(248,113,113,0.42)':''}">
+   <div class="op-card-head">
+    <div>
+     <div class="op-card-point"><span class="mono">${esc(s.kegCode)}</span> (${s.volume} л)</div>
+     <div class="op-card-date">📅 ${esc(s.date)} ${esc(s.time)} · 👤 ${esc(s.user)} (${esc(s.roleTitle)})</div>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+     ${s.offline?'<span class="pill plan-due">Офлайн</span>':''}
+     ${!s.synced?'<span class="pill zone">Ожидает синхр.</span>':''}
+     ${s.conflict?'<span class="pill debt">⚠️ Конфликт</span>':''}
+    </div>
+   </div>
+   <div class="op-line">
+    Было: <b>${esc(s.prevLabel)}</b> → Стало: <b style="color:var(--green-bright)">${esc(s.newLabel)}</b>
+    ${s.pointName?`<div class="muted" style="margin-top:3px">📍 ${s.newState==='empty_driver'?'Из магазина':'Магазин'}: <b>${esc(s.pointName)}</b></div>`:''}
+    ${s.productName?`<div class="muted" style="margin-top:2px">🍺 Сорт: <b>${esc(s.productName)}</b></div>`:''}
+    ${s.conflictReason?`<div style="margin-top:4px;color:var(--red);font-size:12px">⚠️ ${esc(s.conflictReason)}</div>`:''}
+   </div>
+  </div>
+ `).join(''):'<div class="empty">Записей QR-сканирований пока нет.</div>';
+}
+
+/* Создание кег в реестре (поштучно и массово) */
+$('qrCreateBtn').onclick=()=>{
+ if(!hasAction('qr_manage_registry')) return alert('У вашей роли нет прав на создание кег в реестре.');
+ const count=Math.floor(Number($('qrCreateCount').value||0));
+ const volume=Number($('qrCreateVol').value||30);
+ if(count<1||count>500) return alert('Укажите количество от 1 до 500 кег за один раз.');
+ if(![20,30,50].includes(volume)) return alert('Допустимые объёмы кеги: 20, 30 или 50 л.');
+
+ const now=Date.now();
+ const created=[];
+ for(let i=0;i<count;i++){
+  db.qrSeq=Math.max(Number(db.qrSeq||0),...db.kegUnits.map(x=>Number(x.seq||0)),0)+1;
+  const seq=db.qrSeq;
+  const keg={
+   id:genUuid(),
+   code:formatKegCode(seq),
+   seq,
+   volume,
+   state:'new',
+   holderType:'brewery',
+   holderName:'Пивоварня',
+   pointId:null,
+   pointName:'',
+   driverName:'',
+   productId:null,
+   productName:'',
+   lastScanId:null,
+   lastScanAt:0,
+   updatedAt:now,
+   createdAt:now,
+   createdBy:currentUser?currentUser.username:'system',
+   conflictFlag:false,
+   conflictNote:''
+  };
+  db.kegUnits.push(keg);
+  created.push(keg);
+  qrSelectedIds.add(keg.id);
+ }
+ save();
+ alert(`Создано кег: ${created.length} шт. (${created[0].code}${created.length>1?' — '+created[created.length-1].code:''}) объёмом ${volume} л.`);
+};
+
+window.dismissQrConflictsBanner=()=>{
+ db.qrConflicts=[];
+ db.kegUnits.forEach(k=>{k.conflictFlag=false;k.conflictNote='';});
+ save();
+};
+
+$('qrRegistryList').onchange=e=>{
+ const cb=e.target.closest('.qr-keg-check');
+ if(!cb) return;
+ if(cb.checked) qrSelectedIds.add(cb.dataset.kegid);
+ else qrSelectedIds.delete(cb.dataset.kegid);
+ const search=($('qrRegSearch')?.value||'').trim().toLowerCase();
+ const stFilter=$('qrRegStateFilter')?.value||'all';
+ const volFilter=$('qrRegVolFilter')?.value||'all';
+ const filteredCount=db.kegUnits.filter(k=>{
+  if(stFilter!=='all'&&k.state!==stFilter) return false;
+  if(volFilter!=='all'&&String(k.volume)!==volFilter) return false;
+  if(search){
+   const hay=`${k.code} ${k.id} ${k.pointName} ${k.driverName} ${k.productName}`.toLowerCase();
+   if(!hay.includes(search)) return false;
+  }
+  return true;
+ }).length;
+ $('qrRegFoundInfo').textContent=`Найдено: ${filteredCount} шт. · Выбрано для печати: ${qrSelectedIds.size} шт.`;
+ renderQrLabelsView();
+};
+
+$('qrSelectFilteredBtn').onclick=()=>{
+ const search=($('qrRegSearch')?.value||'').trim().toLowerCase();
+ const stFilter=$('qrRegStateFilter')?.value||'all';
+ const volFilter=$('qrRegVolFilter')?.value||'all';
+ db.kegUnits.forEach(k=>{
+  if(stFilter!=='all'&&k.state!==stFilter) return;
+  if(volFilter!=='all'&&String(k.volume)!==volFilter) return;
+  if(search){
+   const hay=`${k.code} ${k.id} ${k.pointName} ${k.driverName} ${k.productName}`.toLowerCase();
+   if(!hay.includes(search)) return;
+  }
+  qrSelectedIds.add(k.id);
+ });
+ renderQrModule();
+};
+
+$('qrClearSelectedBtn').onclick=()=>{
+ qrSelectedIds.clear();
+ renderQrModule();
+};
+
+$('qrRegGoPrintSelectedBtn').onclick=()=>{
+ if(!hasAction('qr_print_labels')) return alert('У вашей роли нет прав на печать этикеток.');
+ qrSinglePrintId=null;
+ $('qrPrintScope').value=qrSelectedIds.size?'selected':'new';
+ switchQrSubView('labels');
+};
+
+['qrRegSearch','qrRegStateFilter','qrRegVolFilter','qrHistSearch','qrHistStateFilter'].forEach(id=>{
+ const el=$(id);
+ if(el){
+  el.oninput=renderQrModule;
+  el.onchange=renderQrModule;
+ }
+});
+['qrPrintScope','qrRangeFrom','qrRangeTo'].forEach(id=>{
+ const el=$(id);
+ if(el){
+  el.oninput=renderQrLabelsView;
+  el.onchange=renderQrLabelsView;
+ }
+});
+
+$('qrExportPdfBtn').onclick=async()=>{
+ if(!hasAction('qr_print_labels')) return alert('У вашей роли нет прав на печать QR-этикеток.');
+ const list=getKegsForPrintScope();
+ if(!list.length) return alert('Нет кег для печати. Выберите кеги в реестре или измените фильтр.');
+ const layout=$('qrPrintLayout').value||'a4';
+ const pdfBlob=createQrLabelsPdfBlob(list,layout);
+ const filename=list.length===1?`QR_${list[0].code}.pdf`:`QR_Labels_${list.length}pcs_${todayIso()}.pdf`;
+ const pdfFile=new File([pdfBlob],filename,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.share&&navigator.canShare({files:[pdfFile]})){
+  try{
+   await navigator.share({files:[pdfFile],title:filename});
+   return;
+  }catch(err){if(err&&err.name==='AbortError') return;}
+ }
+ const url=URL.createObjectURL(pdfBlob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download=filename;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+};
+
+$('qrBrowserPrintLabelsBtn').onclick=()=>{
+ if(!hasAction('qr_print_labels')) return alert('У вашей роли нет прав на печать QR-этикеток.');
+ const list=getKegsForPrintScope();
+ if(!list.length) return alert('Нет кег для печати.');
+ const p=$('printArea');
+ p.className='qr-labels';
+ p.innerHTML=`
+  <div class="qr-print-grid">
+   ${list.map(k=>`
+    <div class="qr-print-card">
+     <img src="${getQrDataUrl(k.id,6)}" alt="QR ${esc(k.code)}">
+     <div class="qr-print-code">${esc(k.code)}</div>
+     <div class="qr-print-vol">${k.volume} л</div>
+    </div>
+   `).join('')}
+  </div>
+ `;
+ const prevTitle=document.title;
+ document.title=`QR_Этикетки_${todayIso()}`;
+ window.print();
+ setTimeout(()=>{document.title=prevTitle;},1500);
+};
+
+/* ==================== МАШИНА СОСТОЯНИЙ И КОНТРОЛЬ ПЕРЕХОДОВ ==================== */
+function showQrScanResult(kind,title,bodyHtml){
+ const box=$('qrScanResultBox');
+ box.className=`qr-scan-result ${kind}`;
+ box.classList.remove('hidden');
+ box.innerHTML=`<div style="font-weight:800;font-size:15px">${esc(title)}</div><div style="margin-top:4px;font-size:13px">${bodyHtml}</div>`;
+ const cam=$('qrCamWrap');
+ cam.classList.remove('scan-ok','scan-err');
+ void cam.offsetWidth;
+ cam.classList.add(kind==='ok'?'scan-ok':'scan-err');
+ setTimeout(()=>cam.classList.remove('scan-ok','scan-err'),900);
+}
+
+function renderQrSessionFeed(){
+ const el=$('qrSessionFeed');
+ if(!el) return;
+ if(!qrSessionScans.length){
+  el.className='empty';
+  el.innerHTML='Наведите камеру на QR-код кеги для начала работы.';
+  return;
+ }
+ el.className='';
+ el.innerHTML=qrSessionScans.slice(0,25).map(s=>`
+  <div class="item">
+   <div class="row">
+    <span><b class="mono">${esc(s.kegCode)}</b> (${s.volume} л)</span>
+    <span class="muted">${esc(s.time)}</span>
+   </div>
+   <div class="muted" style="margin-top:2px">${esc(s.prevLabel)} → <b style="color:var(--green-bright)">${esc(s.newLabel)}</b>${s.pointName?' · '+esc(s.pointName):''}</div>
+  </div>
+ `).join('');
+}
+
+function processQrScanPayload(rawValue,{allowByCode=false,bypassCooldown=false}={}){
+ const val=String(rawValue||'').trim();
+ if(!val) return;
+ const mode=getEffectiveScanMode();
+ if(!mode){
+  playQrTone(false);
+  return showQrScanResult('err','Доступ запрещён','У вашей роли нет прав на QR-сканирование кег.');
+ }
+
+ let keg=db.kegUnits.find(k=>k.id.toLowerCase()===val.toLowerCase());
+ if(!keg&&allowByCode){
+  keg=db.kegUnits.find(k=>k.code.toLowerCase()===val.toLowerCase());
+ }
+ if(!keg){
+  if(!bypassCooldown&&qrLastDecoded.uuid===val&&Date.now()-qrLastDecoded.ts<2500) return;
+  qrLastDecoded={uuid:val,ts:Date.now()};
+  playQrTone(false);
+  return showQrScanResult('err','Неизвестный QR-код',`Кега с идентификатором <code>${esc(val)}</code> не найдена в реестре.`);
+ }
+
+ const useContinuousGuard=$('qrContinuousCheck')?$('qrContinuousCheck').checked:true;
+ const nowMs=Date.now();
+ if(!bypassCooldown&&useContinuousGuard&&qrLastDecoded.uuid===keg.id&&nowMs-qrLastDecoded.ts<3500){
+  return;
+ }
+
+ const prevState=keg.state;
+ const prevLabel=QR_STATE_META[prevState]?.label||prevState;
+ let nextState='';
+ let nextPointId=null;
+ let nextPointName='';
+ let nextDriverName='';
+ let nextProductId=null;
+ let nextProductName='';
+ let extraNote='';
+
+ if(mode==='brewer'){
+  if(prevState==='new'){
+   nextState='empty_brewery';
+   extraNote='Новая кега принята на учёт пивоварни.';
+  }else if(prevState==='empty_brewery'){
+   nextState='full_brewery';
+   const prodId=Number($('qrScanProductSelect')?.value||0);
+   const prod=prodId?db.products.find(p=>p.id===prodId):null;
+   if(prod){
+    nextProductId=prod.id;
+    nextProductName=prod.name;
+   }
+   extraNote='Кега наполнена пивом на пивоварне.';
+  }else if(prevState==='empty_driver'){
+   nextState='empty_brewery';
+   extraNote=`Возвращена пустой от водителя (${keg.driverName||'водитель'}). Повторный скан сделает её полной.`;
+  }else if(prevState==='full_brewery'){
+   qrLastDecoded={uuid:keg.id,ts:nowMs};
+   playQrTone(false);
+   return showQrScanResult('err',`${keg.code} · Повторное списание заблокировано`,
+    `Кега уже <b>полная на пивоварне</b>. Повторное наполнение запрещено — передайте её водителю.`);
+  }else if(prevState==='full_driver'){
+   qrLastDecoded={uuid:keg.id,ts:nowMs};
+   playQrTone(false);
+   return showQrScanResult('err',`${keg.code} · Кега у водителя`,
+    `Кега сейчас <b>полная у водителя</b> (${esc(keg.driverName||'—')}). Пивовар не может принять полную кегу напрямую как пустую.`);
+  }else if(prevState==='full_shop'){
+   qrLastDecoded={uuid:keg.id,ts:nowMs};
+   playQrTone(false);
+   return showQrScanResult('err',`${keg.code} · Кега в магазине`,
+    `Кега числится <b>в магазине «${esc(keg.pointName||'—')}»</b>. Сначала водитель должен забрать пустую кегу из магазина.`);
+  }
+ }else if(mode==='driver'){
+  if(prevState==='full_brewery'){
+   nextState='full_driver';
+   nextDriverName=currentUser?currentUser.username:'driver';
+   nextProductId=keg.productId??null;
+   nextProductName=keg.productName||'';
+   extraNote='Кега загружена водителю для доставки.';
+  }else if(prevState==='full_driver'){
+   if(keg.driverName&&currentUser&&keg.driverName!==currentUser.username&&currentUser.role!=='owner'){
+    qrLastDecoded={uuid:keg.id,ts:nowMs};
+    playQrTone(false);
+    return showQrScanResult('err',`${keg.code} · Двойная передача запрещена`,
+     `Эта кега закреплена за другим водителем (<b>${esc(keg.driverName)}</b>).`);
+   }
+   const ptId=Number($('qrScanPointSelect')?.value||0);
+   const pt=db.points.find(p=>p.id===ptId);
+   if(!pt){
+    playQrTone(false);
+    return showQrScanResult('warn',`${keg.code} · Выберите магазин`,
+     'Выберите торговую точку в списке выше перед повторным сканированием.');
+   }
+   nextState='full_shop';
+   nextPointId=pt.id;
+   nextPointName=pt.name;
+   nextDriverName=keg.driverName||(currentUser?currentUser.username:'');
+   nextProductId=keg.productId??null;
+   nextProductName=keg.productName||'';
+   extraNote=`Доставлена в магазин «${pt.name}».`;
+  }else if(prevState==='full_shop'){
+   const fromPoint=keg.pointName||'магазин';
+   nextState='empty_driver';
+   nextDriverName=currentUser?currentUser.username:'driver';
+   nextPointName=fromPoint;
+   extraNote=`Пустая кега забрана из «${fromPoint}» и находится у водителя.`;
+  }else if(prevState==='new'||prevState==='empty_brewery'){
+   qrLastDecoded={uuid:keg.id,ts:nowMs};
+   playQrTone(false);
+   return showQrScanResult('err',`${keg.code} · Кега не готова к вывозу`,
+    `Текущий статус: <b>${esc(prevLabel)}</b>. Водитель может забирать только полную кегу с пивоварни.`);
+  }else if(prevState==='empty_driver'){
+   qrLastDecoded={uuid:keg.id,ts:nowMs};
+   playQrTone(false);
+   return showQrScanResult('err',`${keg.code} · Уже пустая у водителя`,
+    `Повторный забор запрещён: кега уже <b>пустая у водителя</b> (${esc(keg.driverName||'—')}). Передайте её пивовару для возврата на пивоварню.`);
+  }
+ }
+
+ const now=new Date();
+ const scanId=genUuid();
+ const newLabel=QR_STATE_META[nextState]?.label||nextState;
+ const isOffline=!navigator.onLine||!hasValidDriveToken();
+
+ keg.state=nextState;
+ keg.holderType=nextState==='full_shop'?'shop':(nextState==='full_driver'||nextState==='empty_driver'?'driver':'brewery');
+ keg.holderName=nextState==='full_shop'?nextPointName:(nextState==='full_driver'||nextState==='empty_driver'?nextDriverName:'Пивоварня');
+ keg.pointId=nextState==='full_shop'?nextPointId:null;
+ keg.pointName=nextState==='full_shop'?nextPointName:'';
+ keg.driverName=(nextState==='full_driver'||nextState==='empty_driver')?nextDriverName:'';
+ keg.productId=nextProductId;
+ keg.productName=nextProductName;
+ keg.lastScanId=scanId;
+ keg.lastScanAt=nowMs;
+ keg.updatedAt=nowMs;
+ keg.conflictFlag=false;
+ keg.conflictNote='';
+
+ const scanRecord={
+  id:scanId,
+  ts:nowMs,
+  date:now.toLocaleDateString('ru-RU'),
+  time:now.toLocaleTimeString('ru-RU'),
+  isoDate:todayIso(),
+  user:currentUser?currentUser.username:'system',
+  role:currentUser?currentUser.role:mode,
+  roleTitle:mode==='brewer'?'Пивовар':'Водитель',
+  scanMode:mode,
+  kegId:keg.id,
+  kegCode:keg.code,
+  volume:keg.volume,
+  prevState,
+  newState,
+  prevLabel,
+  newLabel,
+  pointId:nextPointId,
+  pointName:nextPointName,
+  productName:nextProductName,
+  offline:!navigator.onLine,
+  synced:!isOffline,
+  conflict:false,
+  conflictReason:''
+ };
+
+ db.qrScans.unshift(scanRecord);
+ enqueueOfflineQrScan({
+  id:scanId,
+  ts:nowMs,
+  date:scanRecord.date,
+  time:scanRecord.time,
+  isoDate:scanRecord.isoDate,
+  user:scanRecord.user,
+  role:scanRecord.role,
+  roleTitle:scanRecord.roleTitle,
+  scanMode:mode,
+  kegId:keg.id,
+  kegCode:keg.code,
+  volume:keg.volume,
+  expectedPrevState:prevState,
+  newState,
+  pointId:nextPointId,
+  pointName:nextPointName,
+  productId:nextProductId,
+  productName:nextProductName
+ });
+
+ qrSessionScans.unshift(scanRecord);
+ qrLastDecoded={uuid:keg.id,ts:nowMs};
+ save();
+ playQrTone(true);
+
+ const bar=$('qrScanCooldownBar');
+ const cText=$('qrScanCooldownText');
+ if(bar&&cText){
+  bar.classList.remove('hidden');
+  cText.innerHTML=`Отсканирована <b>${esc(keg.code)}</b> · Нажмите кнопку справа для мгновенного повторного сканирования.`;
+  clearTimeout(qrCooldownTimer);
+  qrCooldownTimer=setTimeout(()=>bar.classList.add('hidden'),4000);
+ }
+
+ showQrScanResult('ok',`✅ ${keg.code} (${keg.volume} л) — ${newLabel}`,
+  `Было: <b>${esc(prevLabel)}</b> → Стало: <b>${esc(newLabel)}</b><br>${esc(extraNote)}${!navigator.onLine?' <span class="pill plan-due">Сохранено офлайн</span>':''}`);
+ renderQrSessionFeed();
+}
+
+$('qrForceRepeatBtn').onclick=()=>{
+ if(!qrLastDecoded.uuid) return;
+ $('qrScanCooldownBar').classList.add('hidden');
+ processQrScanPayload(qrLastDecoded.uuid,{bypassCooldown:true});
+};
+
+$('qrManualScanBtn').onclick=()=>{
+ const v=$('qrManualInput').value.trim();
+ if(!v) return;
+ processQrScanPayload(v,{allowByCode:true,bypassCooldown:true});
+ $('qrManualInput').value='';
+};
+$('qrManualInput').onkeydown=e=>{
+ if(e.key==='Enter') $('qrManualScanBtn').click();
+};
+
+/* ==================== КАМЕРА ANDROID / БРАУЗЕРНЫЙ СКАНЕР ==================== */
+async function startQrCamera(){
+ if(qrCamRunning) return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  return alert('Ваш браузер не предоставляет доступ к камере (нужен HTTPS или localhost). Используйте ручной ввод ниже.');
+ }
+ try{
+  const constraints={
+   audio:false,
+   video:{
+    facingMode:{ideal:qrFacingMode},
+    width:{ideal:1280},
+    height:{ideal:720}
+   }
+  };
+  qrStream=await navigator.mediaDevices.getUserMedia(constraints);
+  const video=$('qrVideo');
+  video.srcObject=qrStream;
+  await video.play();
+  qrCamRunning=true;
+  $('qrCamPlaceholder').classList.add('hidden');
+  $('qrToggleCamBtn').textContent='⏹️ Остановить камеру';
+  $('qrSwitchCamBtn').classList.remove('hidden');
+
+  const track=qrStream.getVideoTracks()[0];
+  const caps=track&&typeof track.getCapabilities==='function'?track.getCapabilities():{};
+  $('qrTorchBtn').classList.toggle('hidden',!caps.torch);
+
+  if('BarcodeDetector' in window){
+   try{
+    qrBarcodeDetector=new window.BarcodeDetector({formats:['qr_code']});
+   }catch(e){qrBarcodeDetector=null;}
+  }
+
+  const scanLoop=async()=>{
+   if(!qrCamRunning) return;
+   const vid=$('qrVideo');
+   if(vid.readyState>=2&&vid.videoWidth>0){
+    let foundCode='';
+    if(qrBarcodeDetector){
+     try{
+      const codes=await qrBarcodeDetector.detect(vid);
+      if(codes&&codes.length&&codes[0].rawValue) foundCode=codes[0].rawValue;
+     }catch(e){}
+    }
+    if(!foundCode&&typeof window.jsQR==='function'){
+     const canvas=$('qrCanvas');
+     const maxSide=640;
+     const scale=Math.min(1,maxSide/Math.max(vid.videoWidth,vid.videoHeight));
+     const cw=Math.max(1,Math.floor(vid.videoWidth*scale));
+     const ch=Math.max(1,Math.floor(vid.videoHeight*scale));
+     if(canvas.width!==cw||canvas.height!==ch){
+      canvas.width=cw;
+      canvas.height=ch;
+     }
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});
+     ctx.drawImage(vid,0,0,cw,ch);
+     const imgData=ctx.getImageData(0,0,cw,ch);
+     const decoded=window.jsQR(imgData.data,cw,ch,{inversionAttempts:'dontInvert'});
+     if(decoded&&decoded.data) foundCode=decoded.data;
+    }
+    if(foundCode){
+     processQrScanPayload(foundCode);
+    }
+   }
+   if(qrCamRunning){
+    qrScanTimer=setTimeout(scanLoop,150);
+   }
+  };
+  scanLoop();
+ }catch(e){
+  stopQrCamera();
+  alert('Не удалось включить камеру: '+(e?.message||e)+'. Проверьте разрешение на камеру в браузере.');
+ }
+}
+
+function stopQrCamera(){
+ qrCamRunning=false;
+ clearTimeout(qrScanTimer);
+ qrScanTimer=null;
+ qrTorchOn=false;
+ if(qrStream){
+  qrStream.getTracks().forEach(t=>t.stop());
+  qrStream=null;
+ }
+ const vid=$('qrVideo');
+ if(vid) vid.srcObject=null;
+ if($('qrCamPlaceholder')) $('qrCamPlaceholder').classList.remove('hidden');
+ if($('qrToggleCamBtn')) $('qrToggleCamBtn').textContent='📷 Включить камеру';
+ if($('qrSwitchCamBtn')) $('qrSwitchCamBtn').classList.add('hidden');
+ if($('qrTorchBtn')) $('qrTorchBtn').classList.add('hidden');
+}
+
+$('qrToggleCamBtn').onclick=()=>{
+ if(qrCamRunning) stopQrCamera();
+ else startQrCamera();
+};
+
+$('qrSwitchCamBtn').onclick=async()=>{
+ qrFacingMode=qrFacingMode==='environment'?'user':'environment';
+ stopQrCamera();
+ await startQrCamera();
+};
+
+$('qrTorchBtn').onclick=async()=>{
+ if(!qrStream) return;
+ const track=qrStream.getVideoTracks()[0];
+ if(!track||typeof track.applyConstraints!=='function') return;
+ try{
+  qrTorchOn=!qrTorchOn;
+  await track.applyConstraints({advanced:[{torch:qrTorchOn}]});
+  $('qrTorchBtn').textContent=qrTorchOn?'🔦 Выключить фонарик':'🔦 Фонарик';
+ }catch(e){
+  qrTorchOn=false;
+ }
+};
+
+window.addEventListener('online',()=>{
+ refreshDriveStatusUi();
+ if(typeof renderQrModule==='function') renderQrModule();
+ if(hasValidDriveToken()){
+  pullFromGoogleDrive(true);
+ }else if(driveWasConnected&&getClientId()){
+  trySilentGoogleReconnect();
+ }
+});
+
+window.addEventListener('offline',()=>{
+ refreshDriveStatusUi();
+ if(typeof renderQrModule==='function') renderQrModule();
+});
+
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
 
 /* ==================== ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ ==================== */
 (()=>{
